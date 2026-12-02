@@ -46,6 +46,19 @@ copy .env.example .env      # ANTHROPIC_API_KEY 채우기
 모든 LLM 호출은 `data/llm_calls.jsonl`에 토큰 수·추정 비용과 함께 남는다.
 `data/`, `.env`, `.venv/`는 `prototype_v2/.gitignore`로 git에서 제외된다.
 
+## 샘플 지도
+
+API 키 없이 결과를 보려면 `samples/maps/운영체제_프로세스와_스레드/`를 연다.
+`samples/운영체제_프로세스와_스레드.md`를 실제 Claude(`claude-opus-5-5`)로 만든 지도다 (2026-12-02, 28초, 약 $0.21).
+
+| 파일 | 내용 |
+|---|---|
+| `graph.json` | 지도 데이터. 이후 단계(출제·학습 기록) 개발의 입력으로 쓴다 |
+| `preview.html` | 브라우저로 열면 개념 그래프가 보인다 |
+| `report.md` | 개념별 검증 항목·원문 인용·검사 결과 |
+
+알려진 문제: 핵심 항목이 지나치게 많고(37개 중 35개), 다른 항목과 겹치거나 종류가 어긋난 항목이 있다. 프롬프트 조정 예정.
+
 ## 파일
 
 | 파일 | 역할 |

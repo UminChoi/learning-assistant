@@ -1,0 +1,730 @@
+{
+  "schema_version": 1,
+  "note": {
+    "id": "20261202-202109-운영체제-프로세스와-스레드",
+    "title": "운영체제_프로세스와_스레드",
+    "source_type": "text",
+    "pages": 1,
+    "structure_version": 1,
+    "created_at": "2026-12-02T11:21:36+00:00",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "source_notes": []
+  },
+  "chunks": [
+    {
+      "id": "c1",
+      "order": 0,
+      "page": 1,
+      "text": "# 운영체제: 프로세스와 스레드\n## 프로세스의 개념\n### 프로그램과 프로세스\n프로그램은 디스크에 저장된 실행 파일이고, 프로세스는 메모리에 올라가 실행 중인 프로그램이다. 같은 프로그램이라도 여러 번 실행하면 각각 별개의 프로세스가 된다.\n\n### 프로세스 메모리 구조\n프로세스의 메모리는 코드, 데이터, 힙, 스택 영역으로 나뉜다. 힙은 실행 중 동적으로 할당되는 메모리이고, 스택은 함수 호출 시 지역 변수와 복귀 주소를 저장한다.\n\n### 프로세스 제어 블록(PCB)\nPCB는 운영체제가 프로세스를 관리하기 위해 프로세스마다 유지하는 자료구조이다. 프로세스 ID, 현재 상태, 프로그램 카운터, 레지스터 값, 메모리 정보 등이 들어 있다."
+    },
+    {
+      "id": "c2",
+      "order": 1,
+      "page": 1,
+      "text": "## 프로세스 상태와 전이\n### 다섯 가지 상태\n프로세스는 생성, 준비, 실행, 대기, 종료 상태를 오간다. 준비 상태는 CPU만 할당되면 바로 실행할 수 있는 상태이고, 대기 상태는 입출력 같은 사건이 끝나기를 기다리는 상태이다.\n\n### 문맥 교환\n문맥 교환은 CPU가 실행 중인 프로세스를 바꿀 때 현재 프로세스의 상태를 PCB에 저장하고 다음 프로세스의 상태를 불러오는 작업이다. 문맥 교환 중에는 실제 작업이 진행되지 않으므로 오버헤드가 발생한다.\n\n## CPU 스케줄링\n### 스케줄링의 목적\nCPU 스케줄링은 준비 상태의 프로세스 중 어느 것에 CPU를 할당할지 결정하는 일이다. CPU 이용률을 높이고 대기 시간과 응답 시간을 줄이는 것이 목표이다."
+    },
+    {
+      "id": "c3",
+      "order": 2,
+      "page": 1,
+      "text": "### FCFS 스케줄링\nFCFS는 먼저 도착한 프로세스부터 차례로 CPU를 할당하는 비선점 방식이다. 실행 시간이 긴 작업이 앞에 있으면 뒤의 짧은 작업들이 오래 기다리는 호위 효과가 생긴다.\n\n### 라운드 로빈 스케줄링\n라운드 로빈은 각 프로세스에 정해진 시간 할당량만큼 CPU를 주고, 시간이 끝나면 준비 큐의 맨 뒤로 보내는 선점 방식이다. 시간 할당량이 너무 작으면 문맥 교환이 잦아져 오버헤드가 커지고, 너무 크면 FCFS와 비슷해진다.\n\n## 스레드\n### 스레드의 개념\n스레드는 프로세스 안에서 실행되는 흐름의 단위이다. 같은 프로세스의 스레드들은 코드, 데이터, 힙 영역을 공유하고 스택은 각자 가진다.\n\n### 멀티스레드의 장단점\n멀티스레드는 자원을 공유하므로 프로세스를 여러 개 만드는 것보다 생성과 전환 비용이 적다. 하지만 여러 스레드가 공유 자원에 동시에 접근하면 경쟁 상태가 생길 수 있어 동기화가 필요하다."
+    }
+  ],
+  "topics": [
+    {
+      "id": "t1",
+      "title": "프로세스의 개념",
+      "order": 0
+    },
+    {
+      "id": "t2",
+      "title": "프로세스 상태와 전이",
+      "order": 1
+    },
+    {
+      "id": "t3",
+      "title": "CPU 스케줄링",
+      "order": 2
+    },
+    {
+      "id": "t4",
+      "title": "스레드",
+      "order": 3
+    }
+  ],
+  "concepts": [
+    {
+      "id": "n1",
+      "topic_id": "t1",
+      "title": "프로그램과 프로세스의 구분",
+      "order": 0,
+      "summary": "프로그램은 디스크에 저장된 실행 파일이고, 프로세스는 메모리에 올라가 실행 중인 프로그램이다. 같은 프로그램도 여러 번 실행하면 각각 별개의 프로세스가 된다.",
+      "prerequisites": [],
+      "chunk_ids": [
+        "c1"
+      ]
+    },
+    {
+      "id": "n2",
+      "topic_id": "t1",
+      "title": "프로세스 메모리 구조",
+      "order": 1,
+      "summary": "프로세스의 메모리는 코드, 데이터, 힙, 스택 영역으로 나뉜다. 힙은 실행 중 동적으로 할당되는 메모리이고, 스택은 함수 호출 시 지역 변수와 복귀 주소를 저장한다.",
+      "prerequisites": [
+        "n1"
+      ],
+      "chunk_ids": [
+        "c1"
+      ]
+    },
+    {
+      "id": "n3",
+      "topic_id": "t1",
+      "title": "프로세스 제어 블록(PCB)",
+      "order": 2,
+      "summary": "PCB는 운영체제가 프로세스를 관리하려고 프로세스마다 유지하는 자료구조로, 프로세스 ID, 현재 상태, 프로그램 카운터, 레지스터 값, 메모리 정보 등을 담는다.",
+      "prerequisites": [
+        "n1"
+      ],
+      "chunk_ids": [
+        "c1"
+      ]
+    },
+    {
+      "id": "n4",
+      "topic_id": "t2",
+      "title": "프로세스의 다섯 가지 상태",
+      "order": 3,
+      "summary": "프로세스는 생성, 준비, 실행, 대기, 종료 상태를 오간다. 준비 상태는 CPU만 할당되면 바로 실행할 수 있는 상태이고, 대기 상태는 입출력 같은 사건이 끝나기를 기다리는 상태이다.",
+      "prerequisites": [
+        "n1"
+      ],
+      "chunk_ids": [
+        "c2"
+      ]
+    },
+    {
+      "id": "n5",
+      "topic_id": "t2",
+      "title": "문맥 교환",
+      "order": 4,
+      "summary": "문맥 교환은 CPU가 실행 중인 프로세스를 바꿀 때 현재 프로세스의 상태를 PCB에 저장하고 다음 프로세스의 상태를 불러오는 작업이다. 이 동안에는 실제 작업이 진행되지 않아 오버헤드가 생긴다.",
+      "prerequisites": [
+        "n3"
+      ],
+      "chunk_ids": [
+        "c2"
+      ]
+    },
+    {
+      "id": "n6",
+      "topic_id": "t3",
+      "title": "CPU 스케줄링의 목적",
+      "order": 5,
+      "summary": "CPU 스케줄링은 준비 상태의 프로세스 중 어느 것에 CPU를 할당할지 결정하는 일이다. CPU 이용률을 높이고 대기 시간과 응답 시간을 줄이는 것이 목표이다.",
+      "prerequisites": [
+        "n4"
+      ],
+      "chunk_ids": [
+        "c2"
+      ]
+    },
+    {
+      "id": "n7",
+      "topic_id": "t3",
+      "title": "FCFS 스케줄링과 호위 효과",
+      "order": 6,
+      "summary": "FCFS는 먼저 도착한 프로세스부터 차례로 CPU를 할당하는 비선점 방식이다. 실행 시간이 긴 작업이 앞에 있으면 뒤의 짧은 작업들이 오래 기다리는 호위 효과가 생긴다.",
+      "prerequisites": [
+        "n6"
+      ],
+      "chunk_ids": [
+        "c3"
+      ]
+    },
+    {
+      "id": "n8",
+      "topic_id": "t3",
+      "title": "라운드 로빈 스케줄링과 시간 할당량",
+      "order": 7,
+      "summary": "라운드 로빈은 각 프로세스에 정해진 시간 할당량만큼 CPU를 주고 시간이 끝나면 준비 큐의 맨 뒤로 보내는 선점 방식이다. 시간 할당량이 너무 작으면 문맥 교환 오버헤드가 커지고, 너무 크면 FCFS와 비슷해진다.",
+      "prerequisites": [
+        "n5",
+        "n7"
+      ],
+      "chunk_ids": [
+        "c3"
+      ]
+    },
+    {
+      "id": "n9",
+      "topic_id": "t4",
+      "title": "스레드의 개념과 자원 공유",
+      "order": 8,
+      "summary": "스레드는 프로세스 안에서 실행되는 흐름의 단위이다. 같은 프로세스의 스레드들은 코드, 데이터, 힙 영역을 공유하고 스택은 각자 가진다.",
+      "prerequisites": [
+        "n2"
+      ],
+      "chunk_ids": [
+        "c3"
+      ]
+    },
+    {
+      "id": "n10",
+      "topic_id": "t4",
+      "title": "멀티스레드의 장단점과 동기화",
+      "order": 9,
+      "summary": "멀티스레드는 자원을 공유하므로 프로세스를 여러 개 만드는 것보다 생성과 전환 비용이 적다. 하지만 공유 자원에 동시에 접근하면 경쟁 상태가 생길 수 있어 동기화가 필요하다.",
+      "prerequisites": [
+        "n9"
+      ],
+      "chunk_ids": [
+        "c3"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "n1.1",
+      "concept_id": "n1",
+      "statement": "프로그램은 디스크에 저장된 실행 파일이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "프로그램은 디스크에 저장된 실행 파일이고",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n1.2",
+      "concept_id": "n1",
+      "statement": "프로세스는 메모리에 올라가 실행 중인 프로그램이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "프로세스는 메모리에 올라가 실행 중인 프로그램이다",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n1.3",
+      "concept_id": "n1",
+      "statement": "프로그램은 디스크에 저장된 상태인 반면 프로세스는 메모리에 올라가 실행 중인 상태라는 점에서 구분된다.",
+      "kind": "comparison",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "프로그램은 디스크에 저장된 실행 파일이고, 프로세스는 메모리에 올라가 실행 중인 프로그램이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n1.4",
+      "concept_id": "n1",
+      "statement": "같은 프로그램을 여러 번 실행하면 각 실행은 서로 별개의 프로세스가 된다.",
+      "kind": "application",
+      "required_mode": "apply",
+      "core": true,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "같은 프로그램이라도 여러 번 실행하면 각각 별개의 프로세스가 된다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n2.1",
+      "concept_id": "n2",
+      "statement": "프로세스의 메모리는 코드, 데이터, 힙, 스택의 네 영역으로 나뉜다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "프로세스의 메모리는 코드, 데이터, 힙, 스택 영역으로 나뉜다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n2.2",
+      "concept_id": "n2",
+      "statement": "힙 영역은 프로그램 실행 중에 동적으로 할당되는 메모리이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "힙은 실행 중 동적으로 할당되는 메모리이고",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n2.3",
+      "concept_id": "n2",
+      "statement": "스택 영역은 함수가 호출될 때 그 함수의 지역 변수와 복귀 주소를 저장한다.",
+      "kind": "principle",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "스택은 함수 호출 시 지역 변수와 복귀 주소를 저장한다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n2.4",
+      "concept_id": "n2",
+      "statement": "힙은 실행 중 동적 할당에 쓰이는 반면, 스택은 함수 호출에 따른 지역 변수와 복귀 주소 저장에 쓰인다는 점에서 용도가 다르다.",
+      "kind": "comparison",
+      "required_mode": "explain",
+      "core": false,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "힙은 실행 중 동적으로 할당되는 메모리이고, 스택은 함수 호출 시 지역 변수와 복귀 주소를 저장한다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n3.1",
+      "concept_id": "n3",
+      "statement": "PCB는 운영체제가 프로세스를 관리하기 위해 유지하는 자료구조이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "PCB는 운영체제가 프로세스를 관리하기 위해 프로세스마다 유지하는 자료구조이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n3.2",
+      "concept_id": "n3",
+      "statement": "PCB는 프로세스마다 하나씩 따로 유지된다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "프로세스를 관리하기 위해 프로세스마다 유지하는 자료구조",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n3.3",
+      "concept_id": "n3",
+      "statement": "PCB에는 프로세스 ID, 현재 상태, 프로그램 카운터, 레지스터 값, 메모리 정보 등이 들어 있다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c1",
+        "quote": "프로세스 ID, 현재 상태, 프로그램 카운터, 레지스터 값, 메모리 정보 등이 들어 있다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n4.1",
+      "concept_id": "n4",
+      "statement": "프로세스는 생성, 준비, 실행, 대기, 종료의 다섯 가지 상태를 오간다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c2",
+        "quote": "프로세스는 생성, 준비, 실행, 대기, 종료 상태를 오간다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n4.2",
+      "concept_id": "n4",
+      "statement": "준비 상태는 CPU만 할당되면 바로 실행할 수 있는 상태이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c2",
+        "quote": "준비 상태는 CPU만 할당되면 바로 실행할 수 있는 상태이고",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n4.3",
+      "concept_id": "n4",
+      "statement": "대기 상태는 입출력 같은 사건이 끝나기를 기다리는 상태이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c2",
+        "quote": "대기 상태는 입출력 같은 사건이 끝나기를 기다리는 상태이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n4.4",
+      "concept_id": "n4",
+      "statement": "준비 상태의 프로세스는 CPU 할당만 기다리는 반면, 대기 상태의 프로세스는 입출력 같은 사건의 완료를 기다린다는 점에서 두 상태가 구분된다.",
+      "kind": "comparison",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c2",
+        "quote": "준비 상태는 CPU만 할당되면 바로 실행할 수 있는 상태이고, 대기 상태는 입출력 같은 사건이 끝나기를 기다리는 상태이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n5.1",
+      "concept_id": "n5",
+      "statement": "문맥 교환은 CPU가 실행 중인 프로세스를 다른 프로세스로 바꿀 때 일어나는 작업이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c2",
+        "quote": "문맥 교환은 CPU가 실행 중인 프로세스를 바꿀 때",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n5.2",
+      "concept_id": "n5",
+      "statement": "문맥 교환에서는 먼저 현재 프로세스의 상태를 PCB에 저장한 뒤 다음 프로세스의 상태를 불러온다.",
+      "kind": "procedure",
+      "required_mode": "apply",
+      "core": true,
+      "source": {
+        "chunk_id": "c2",
+        "quote": "현재 프로세스의 상태를 PCB에 저장하고 다음 프로세스의 상태를 불러오는 작업이다",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n5.3",
+      "concept_id": "n5",
+      "statement": "문맥 교환 중에는 실제 작업이 진행되지 않기 때문에 오버헤드가 발생한다.",
+      "kind": "principle",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c2",
+        "quote": "문맥 교환 중에는 실제 작업이 진행되지 않으므로 오버헤드가 발생한다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n6.1",
+      "concept_id": "n6",
+      "statement": "CPU 스케줄링은 준비 상태의 프로세스 중 어느 프로세스에 CPU를 할당할지 결정하는 일이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c2",
+        "quote": "CPU 스케줄링은 준비 상태의 프로세스 중 어느 것에 CPU를 할당할지 결정하는 일이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n6.2",
+      "concept_id": "n6",
+      "statement": "CPU 스케줄링의 목표 중 하나는 CPU 이용률을 높이는 것이다.",
+      "kind": "principle",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c2",
+        "quote": "CPU 이용률을 높이고 대기 시간과 응답 시간을 줄이는 것이 목표이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n6.3",
+      "concept_id": "n6",
+      "statement": "CPU 스케줄링은 프로세스의 대기 시간과 응답 시간을 줄이는 것을 목표로 한다.",
+      "kind": "principle",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c2",
+        "quote": "CPU 이용률을 높이고 대기 시간과 응답 시간을 줄이는 것이 목표이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n7.1",
+      "concept_id": "n7",
+      "statement": "FCFS 스케줄링은 먼저 도착한 프로세스부터 차례로 CPU를 할당한다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "FCFS는 먼저 도착한 프로세스부터 차례로 CPU를 할당하는 비선점 방식이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n7.2",
+      "concept_id": "n7",
+      "statement": "FCFS 스케줄링은 실행 중인 프로세스에게서 CPU를 빼앗지 않는 비선점 방식이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "FCFS는 먼저 도착한 프로세스부터 차례로 CPU를 할당하는 비선점 방식이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n7.3",
+      "concept_id": "n7",
+      "statement": "FCFS 스케줄링에서 실행 시간이 긴 작업이 앞에 있으면 뒤의 짧은 작업들이 오래 기다리는 호위 효과가 생긴다.",
+      "kind": "principle",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "실행 시간이 긴 작업이 앞에 있으면 뒤의 짧은 작업들이 오래 기다리는 호위 효과가 생긴다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n7.4",
+      "concept_id": "n7",
+      "statement": "FCFS 스케줄링은 선점 방식인 라운드 로빈과 달리 비선점 방식이다.",
+      "kind": "comparison",
+      "required_mode": "explain",
+      "core": false,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "시간이 끝나면 준비 큐의 맨 뒤로 보내는 선점 방식이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n8.1",
+      "concept_id": "n8",
+      "statement": "라운드 로빈 스케줄링은 각 프로세스에 정해진 시간 할당량만큼만 CPU를 할당하는 방식이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "라운드 로빈은 각 프로세스에 정해진 시간 할당량만큼 CPU를 주고",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n8.2",
+      "concept_id": "n8",
+      "statement": "라운드 로빈에서 시간 할당량을 다 쓴 프로세스는 준비 큐의 맨 뒤로 보내진다.",
+      "kind": "procedure",
+      "required_mode": "apply",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "시간이 끝나면 준비 큐의 맨 뒤로 보내는 선점 방식이다",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n8.3",
+      "concept_id": "n8",
+      "statement": "라운드 로빈은 실행 중인 프로세스에게서 CPU를 빼앗을 수 있는 선점 방식이다.",
+      "kind": "comparison",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "시간이 끝나면 준비 큐의 맨 뒤로 보내는 선점 방식이다",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n8.4",
+      "concept_id": "n8",
+      "statement": "라운드 로빈에서 시간 할당량이 너무 작으면 문맥 교환이 잦아져 오버헤드가 커진다.",
+      "kind": "application",
+      "required_mode": "apply",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "시간 할당량이 너무 작으면 문맥 교환이 잦아져 오버헤드가 커지고",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n8.5",
+      "concept_id": "n8",
+      "statement": "라운드 로빈에서 시간 할당량이 너무 크면 FCFS 스케줄링과 비슷하게 동작한다.",
+      "kind": "application",
+      "required_mode": "apply",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "너무 크면 FCFS와 비슷해진다",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n9.1",
+      "concept_id": "n9",
+      "statement": "스레드는 프로세스 안에서 실행되는 흐름의 단위이다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "스레드는 프로세스 안에서 실행되는 흐름의 단위이다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n9.2",
+      "concept_id": "n9",
+      "statement": "같은 프로세스에 속한 스레드들은 코드, 데이터, 힙 영역을 공유한다.",
+      "kind": "definition",
+      "required_mode": "recall",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "같은 프로세스의 스레드들은 코드, 데이터, 힙 영역을 공유하고",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n9.3",
+      "concept_id": "n9",
+      "statement": "같은 프로세스에 속한 스레드라도 스택 영역은 스레드마다 각자 따로 가진다.",
+      "kind": "comparison",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "스택은 각자 가진다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n10.1",
+      "concept_id": "n10",
+      "statement": "멀티스레드는 자원을 공유하기 때문에 프로세스를 여러 개 만드는 것보다 생성 비용이 적다.",
+      "kind": "principle",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "멀티스레드는 자원을 공유하므로 프로세스를 여러 개 만드는 것보다 생성과 전환 비용이 적다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n10.2",
+      "concept_id": "n10",
+      "statement": "멀티스레드에서 스레드 간 전환은 프로세스 간 전환보다 비용이 적다.",
+      "kind": "comparison",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "멀티스레드는 자원을 공유하므로 프로세스를 여러 개 만드는 것보다 생성과 전환 비용이 적다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n10.3",
+      "concept_id": "n10",
+      "statement": "여러 스레드가 공유 자원에 동시에 접근하면 경쟁 상태가 생길 수 있다.",
+      "kind": "application",
+      "required_mode": "apply",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "여러 스레드가 공유 자원에 동시에 접근하면 경쟁 상태가 생길 수 있어 동기화가 필요하다.",
+        "verified": true
+      },
+      "retired": false
+    },
+    {
+      "id": "n10.4",
+      "concept_id": "n10",
+      "statement": "멀티스레드 환경에서는 공유 자원 접근으로 인한 경쟁 상태를 막기 위해 동기화가 필요하다.",
+      "kind": "principle",
+      "required_mode": "explain",
+      "core": true,
+      "source": {
+        "chunk_id": "c3",
+        "quote": "경쟁 상태가 생길 수 있어 동기화가 필요하다.",
+        "verified": true
+      },
+      "retired": false
+    }
+  ],
+  "checks": {
+    "stats": {
+      "chunks": 3,
+      "topics": 4,
+      "concepts": 10,
+      "items": 37,
+      "core_items": 35,
+      "verified_items": 37,
+      "uncovered_chunks": 0,
+      "failed_concepts": 0
+    },
+    "uncovered_chunks": [],
+    "failed_concepts": [],
+    "warnings": []
+  },
+  "usage": {
+    "calls": 11,
+    "failed": 0,
+    "input_tokens": 22030,
+    "output_tokens": 6205,
+    "cost_usd": 0.2122,
+    "seconds_total": 59.9
+  }
+}
