@@ -24,9 +24,9 @@ export function ItemResults({ results, title }: { results: ItemResult[]; title?:
   );
 }
 
-export function Card({ tag, title, children, done }: { tag: string; title: ReactNode; children: ReactNode; done?: boolean }) {
+export function Card({ tag, title, children, done, tint }: { tag: string; title: ReactNode; children: ReactNode; done?: boolean; tint?: boolean }) {
   return (
-    <section className="card stack" style={{ gap: 14, opacity: done ? 0.97 : 1 }}>
+    <section className={`card stack${tint ? " tint" : ""}`} aria-label={tag} style={{ gap: 14, opacity: done ? 0.97 : 1 }}>
       <div className="row" style={{ gap: 10 }}>
         <span className="tag">{tag}</span>
         <h2 style={{ fontSize: 16 }}>{title}</h2>

@@ -153,7 +153,7 @@ function MapSummary({ feed }: { feed: Feed }) {
   const counts: Record<State, number> = { mastered: 0, confirming: 0, weak: 0, unconfirmed: 0 };
   Object.values(feed.concept_states).forEach((s) => counts[s]++);
   return (
-    <Card tag="학습 지도" title="학습 지도를 만들었어요">
+    <Card tag="학습 지도" title="학습 지도를 만들었어요" tint>
       <p className="small">자료에서 <b>{feed.map.concepts}개 개념</b>, 확인할 <b>핵심 {feed.map.core_items}가지</b>를 찾았어요.</p>
       <div className="row small" style={{ gap: 14 }}>
         {(Object.keys(counts) as State[]).map((s) => (
