@@ -1,0 +1,8 @@
+# 비밀 정보·로컬 환경 — 볼트 자동 백업으로 올라가지 않게
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# 실행 결과 (노트 그래프·LLM 호출 기록)
+backend/data/
