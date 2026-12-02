@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>노트 관리</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #ffffff; color: #111827; font-family: 'Noto Sans KR', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+  <header style="border-bottom: 1px solid #e5e7eb">
+    <div style="max-width: 1040px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <span style="font-weight: 700; font-size: 17px; letter-spacing: -0.01em">학습 노트</span>
+      <span style="font-size: 13px; color: #4b5563">내 계정</span>
+    </div>
+  </header>
+
+  <main style="max-width: 1040px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">내 노트</h1>
+        <p style="margin: 0; color: #4b5563; font-size: 14px">공부할 자료를 올리면 노트가 만들어져요. 노트를 열어 이어서 공부하세요.</p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+        <label for="note-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">노트 검색</label>
+        <input id="note-search" type="search" placeholder="노트 검색" value="{{ query }}" onInput="{{ onSearch }}" style="height: 44px; width: 220px; box-sizing: border-box; padding: 0 14px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 14px; color: #111827; background: #ffffff">
+        <button type="button" onClick="{{ toggleNew }}" style="height: 44px; padding: 0 18px; border: none; border-radius: 8px; background: #111827; color: #ffffff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">+ 새 노트</button>
+      </div>
+    </div>
+
+    <sc-if value="{{ showNew }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="새 노트 만들기" style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: #fafafa">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 700">새 노트</h2>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="new-title" style="font-size: 13px; font-weight: 500; color: #374151">노트 이름</label>
+          <input id="new-title" type="text" placeholder="예: 운영체제 중간고사" value="{{ newTitle }}" onInput="{{ onTitle }}" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 14px; background: #ffffff; color: #111827">
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+          <label for="new-file" style="border: 1px dashed #9ca3af; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; background: #ffffff; cursor: pointer; min-height: 132px; box-sizing: border-box">
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+            <span style="font-weight: 500; font-size: 14px">자료 올리기</span>
+            <span style="font-size: 13px; color: #4b5563">PDF · 텍스트 · 마크다운</span>
+            <input id="new-file" type="file" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+          </label>
+          <div style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 8px; background: #ffffff; justify-content: center">
+            <label for="new-topic" style="font-size: 14px; font-weight: 500">또는 주제로 시작</label>
+            <input id="new-topic" type="text" placeholder="예: 프로세스 스케줄링" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 14px; color: #111827">
+            <span style="font-size: 12px; color: #4b5563">AI가 학습 자료를 먼저 만들어요. 사실 확인이 필요해요.</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap">
+          <button type="button" onClick="{{ toggleNew }}" style="height: 44px; padding: 0 16px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; color: #111827; font: inherit; font-size: 14px; cursor: pointer">취소</button>
+          <button type="button" onClick="{{ create }}" style="height: 44px; padding: 0 18px; border: none; border-radius: 8px; background: #2563eb; color: #ffffff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">노트 만들기</button>
+        </div>
+      </section>
+    </sc-if>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px">
+      <sc-for list="{{ notes }}" as="note" hint-placeholder-count="4">
+        <a href="Note.dc.html" style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 12px; text-decoration: none; color: #111827; background: #ffffff; min-height: 168px; box-sizing: border-box">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+            <span style="font-size: 16px; font-weight: 700; line-height: 1.4">{{ note.title }}</span>
+            <span style="font-size: 12px; color: #4b5563; white-space: nowrap">{{ note.when }}</span>
+          </div>
+          <span style="font-size: 13px; color: #4b5563">{{ note.meta }}</span>
+          <sc-if value="{{ note.ready }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: auto">
+              <div style="height: 6px; border-radius: 3px; background: #e5e7eb; overflow: hidden">
+                <div style="height: 6px; border-radius: 3px; background: #16a34a; width: {{ note.pct }}%"></div>
+              </div>
+              <span style="font-size: 13px; color: #374151">숙달 {{ note.done }} / {{ note.total }} 개념</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ note.preparing }}" hint-placeholder-val="{{ false }}">
+            <span style="margin-top: auto; font-size: 13px; color: #1d4ed8">준비 중 · 시작 퀴즈를 만들고 있어요</span>
+          </sc-if>
+        </a>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; padding: 40px; text-align: center; color: #4b5563; border: 1px dashed #d1d5db; border-radius: 12px">찾는 노트가 없어요.</p>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      showNew: false,
+      query: '',
+      newTitle: '',
+      notes: [
+        { id: 1, title: '운영체제 — 프로세스와 스레드', meta: 'PDF · 12쪽', when: '어제', ready: true, done: 3, total: 10 },
+        { id: 2, title: '자료구조 중간고사 범위', meta: 'PDF · 34쪽', when: '3일 전', ready: true, done: 11, total: 18 },
+        { id: 3, title: '경제학원론 4장 수요와 공급', meta: '텍스트', when: '지난주', ready: true, done: 0, total: 8 }
+      ]
+    };
+  }
+  renderVals() {
+    const q = this.state.query.trim();
+    const notes = this.state.notes
+      .filter((n) => !q || n.title.includes(q))
+      .map((n) => ({ ...n, preparing: !n.ready, pct: n.total ? Math.round((n.done / n.total) * 100) : 0 }));
+    return {
+      notes,
+      empty: notes.length === 0,
+      showNew: this.state.showNew,
+      query: this.state.query,
+      newTitle: this.state.newTitle,
+      onSearch: (e) => this.setState({ query: e.target.value }),
+      onTitle: (e) => this.setState({ newTitle: e.target.value }),
+      toggleNew: () => this.setState({ showNew: !this.state.showNew }),
+      create: () => {
+        const title = this.state.newTitle.trim() || '새 노트';
+        this.setState({
+          showNew: false,
+          newTitle: '',
+          notes: [{ id: Date.now(), title, meta: '자료 분석 중', when: '방금', ready: false, done: 0, total: 0 }, ...this.state.notes]
+        });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>노트 — 학습 노트</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #ffffff; color: #111827; font-family: 'Noto Sans KR', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+  <header style="border-bottom: 1px solid #e5e7eb">
+    <div style="max-width: 1040px; margin: 0 auto; padding: 16px 24px 0; display: flex; flex-direction: column; gap: 12px">
+      <a href="Main.dc.html" style="font-size: 13px; color: #4b5563; text-decoration: none; align-self: flex-start; padding: 4px 0">← 내 노트</a>
+      <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">운영체제 — 프로세스와 스레드</h1>
+        <span style="font-size: 13px; color: #4b5563">PDF · 12쪽</span>
+      </div>
+      <nav aria-label="노트 보기" style="display: flex; gap: 4px">
+        <a href="NoteGraph.dc.html" style="padding: 10px 14px; font-size: 14px; color: #4b5563; text-decoration: none; border-bottom: 2px solid transparent">그래프 뷰</a>
+        <a href="Note.dc.html" aria-current="page" style="padding: 10px 14px; font-size: 14px; font-weight: 700; color: #111827; text-decoration: none; border-bottom: 2px solid #111827">학습 노트</a>
+      </nav>
+    </div>
+  </header>
+
+  <main style="max-width: 680px; margin: 0 auto; padding: 32px 24px 96px; display: flex; flex-direction: column; gap: 20px">
+
+    <p style="margin: 0; color: #4b5563; font-size: 14px">자료를 읽었어요. 먼저 <b style="color: #111827">시작 퀴즈 3문제</b>로 어디서부터 할지 정할게요. 모르면 "모르겠어요"를 골라 주세요 — 찍는 것보다 정확해요.</p>
+
+    <section aria-label="시작 퀴즈" style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 20px">
+      <span style="font-size: 12px; font-weight: 700; color: #4b5563; letter-spacing: 0.02em">시작 퀴즈</span>
+      <sc-for list="{{ quiz }}" as="q" hint-placeholder-count="3">
+        <fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="padding: 0; font-weight: 500; margin-bottom: 8px">{{ q.no }}. {{ q.prompt }}</legend>
+          <sc-if value="{{ q.isChoice }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <sc-for list="{{ q.choices }}" as="c" hint-placeholder-count="4">
+                <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid {{ c.border }}; border-radius: 8px; background: {{ c.bg }}; cursor: pointer; font-size: 14px">
+                  <input type="radio" name="{{ q.id }}" checked="{{ c.checked }}" disabled="{{ quizDone }}" onChange="{{ c.pick }}">
+                  <span>{{ c.label }}</span>
+                </label>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ q.isShort }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <label for="{{ q.id }}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">답</label>
+              <input id="{{ q.id }}" type="text" placeholder="짧게 써 보세요" value="{{ q.value }}" disabled="{{ quizDone }}" onInput="{{ q.onInput }}" style="flex: 1 1 260px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 14px; color: #111827">
+              <button type="button" disabled="{{ quizDone }}" onClick="{{ q.dontKnow }}" style="height: 44px; padding: 0 14px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; color: #374151; font: inherit; font-size: 14px; cursor: pointer">모르겠어요</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ q.showResult }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; color: {{ q.resultColor }}">{{ q.result }}</span>
+          </sc-if>
+        </fieldset>
+      </sc-for>
+      <sc-if value="{{ quizOpen }}" hint-placeholder-val="{{ true }}">
+        <button type="button" disabled="{{ quizIncomplete }}" onClick="{{ submitQuiz }}" style="align-self: flex-start; height: 44px; padding: 0 20px; border: none; border-radius: 8px; background: {{ quizBtnBg }}; color: #ffffff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">제출</button>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{ quizDone }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="학습 지도" style="border-radius: 12px; padding: 20px; background: #f3f4f6; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 12px; font-weight: 700; color: #4b5563; letter-spacing: 0.02em">학습 지도를 만들었어요</span>
+        <p style="margin: 0; font-size: 14px">이 자료에서 <b>개념 10개</b>를 찾았고, 퀴즈 결과로 지금 상태를 표시했어요.</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px">
+          <span style="padding: 4px 10px; border-radius: 999px; background: #e6f4ea; color: #1e6b34">확인됨 2</span>
+          <span style="padding: 4px 10px; border-radius: 999px; background: #fdecea; color: #b42318">약점 1</span>
+          <span style="padding: 4px 10px; border-radius: 999px; background: #ffffff; color: #374151; border: 1px solid #d1d5db">아직 모름 7</span>
+        </div>
+        <a href="NoteGraph.dc.html" style="font-size: 14px; align-self: flex-start; padding: 6px 0">그래프 뷰에서 보기 →</a>
+      </section>
+    </sc-if>
+
+    <sc-for list="{{ entries }}" as="e" hint-placeholder-count="0">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+
+        <sc-if value="{{ e.isSuggest }}" hint-placeholder-val="{{ true }}">
+          <section aria-label="다음에 할 일" style="display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 12px; font-weight: 700; color: #4b5563; letter-spacing: 0.02em">다음에 할 일</span>
+            <sc-for list="{{ e.options }}" as="o" hint-placeholder-count="3">
+              <button type="button" disabled="{{ o.disabled }}" onClick="{{ o.pick }}" style="text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 60px; padding: 12px 16px; border: 1px solid {{ o.border }}; border-radius: 10px; background: {{ o.bg }}; color: #111827; font: inherit; cursor: pointer; opacity: {{ o.opacity }}">
+                <span style="display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 15px; font-weight: 500">{{ o.title }}</span>
+                  <span style="font-size: 13px; color: #4b5563">{{ o.reason }}</span>
+                </span>
+                <span style="font-size: 12px; color: #4b5563; white-space: nowrap">{{ o.time }}</span>
+              </button>
+            </sc-for>
+            <sc-if value="{{ e.open }}" hint-placeholder-val="{{ true }}">
+              <a href="NoteGraph.dc.html" style="font-size: 13px; align-self: flex-start; padding: 6px 0">다른 개념을 고르고 싶다면 그래프 뷰에서 →</a>
+            </sc-if>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ e.isActivity }}" hint-placeholder-val="{{ false }}">
+          <section aria-label="{{ e.label }}" style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+            <span style="font-size: 12px; font-weight: 700; color: #4b5563; letter-spacing: 0.02em">{{ e.label }}</span>
+            <sc-if value="{{ e.hasStudent }}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #f3f4f6; font-size: 14px"><b>AI 학생</b> · {{ e.student }}</p>
+            </sc-if>
+            <p style="margin: 0; font-size: 15px; white-space: pre-line">{{ e.prompt }}</p>
+            <sc-if value="{{ e.showHint }}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; padding: 10px 14px; border-radius: 10px; background: #eff6ff; color: #1e3a8a; font-size: 14px">힌트 · {{ e.hint }}</p>
+            </sc-if>
+            <label for="{{ e.inputId }}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">내 답</label>
+            <textarea id="{{ e.inputId }}" rows="4" placeholder="{{ e.placeholder }}" disabled="{{ e.done }}" value="{{ e.draft }}" onInput="{{ e.onInput }}" style="box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 14px; line-height: 1.6; color: #111827; resize: vertical"></textarea>
+            <sc-if value="{{ e.open }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button type="button" disabled="{{ e.empty }}" onClick="{{ e.submit }}" style="height: 44px; padding: 0 20px; border: none; border-radius: 8px; background: {{ e.submitBg }}; color: #ffffff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">제출</button>
+                <sc-if value="{{ e.canHint }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" onClick="{{ e.askHint }}" style="height: 44px; padding: 0 14px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; color: #374151; font: inherit; font-size: 14px; cursor: pointer">모르겠어요</button>
+                </sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{ e.done }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid #e5e7eb">
+                <span style="font-size: 14px; font-weight: 700">{{ e.resultTitle }}</span>
+                <sc-for list="{{ e.results }}" as="r" hint-placeholder-count="2">
+                  <span style="font-size: 14px; color: {{ r.color }}">{{ r.mark }} {{ r.text }}</span>
+                </sc-for>
+                <span style="font-size: 13px; color: #4b5563">{{ e.after }}</span>
+              </div>
+            </sc-if>
+          </section>
+        </sc-if>
+
+      </div>
+    </sc-for>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1240}}'>
+const QUIZ = [
+  { id: 'q1', prompt: '메모장을 두 번 실행해서 창이 두 개 떴어요. 프로세스는 몇 개일까요?', choices: ['1개', '2개', '0개', '모르겠어요'], answer: '2개' },
+  { id: 'q2', prompt: 'CPU가 실행할 프로세스를 바꿀 때, 지금 프로세스의 상태를 저장해 두는 곳은?', choices: ['스택', '힙', 'PCB', '모르겠어요'], answer: 'PCB' },
+  { id: 'q3', prompt: '먼저 도착한 순서대로 CPU를 주는 방식에서, 아주 긴 작업이 맨 앞에 있으면 어떤 문제가 생기나요?', short: true }
+];
+
+const ACTIVITIES = {
+  recall: {
+    label: '떠올리기 · 문맥 교환',
+    prompt: '자료를 보지 말고, "문맥 교환"에 대해 기억나는 대로 써 보세요.',
+    placeholder: '생각나는 만큼 자유롭게',
+    hint: 'CPU가 다른 프로세스로 넘어갈 때, 지금 프로세스의 정보는 어디에 두고 어디서 꺼내 올까요?',
+    resultTitle: '떠올린 항목 1 / 3',
+    results: [
+      { mark: '✓', text: '현재 상태를 PCB에 저장하고 다음 프로세스 상태를 불러온다', ok: true },
+      { mark: '○', text: '빠짐 — 그동안 실제 작업은 멈춘다', ok: false },
+      { mark: '○', text: '빠짐 — 그래서 오버헤드가 생긴다', ok: false }
+    ],
+    after: '빠진 두 항목은 다음 활동에서 다시 물어볼게요.'
+  },
+  cloze: {
+    label: '빈칸 · 프로세스 제어 블록(PCB)',
+    prompt: 'PCB는 운영체제가 프로세스를 관리하려고 프로세스마다 유지하는 (1) ______ 이다.\n프로세스 ID, 현재 상태, (2) ______ , 레지스터 값 등이 들어 있다.',
+    placeholder: '(1) …  (2) …',
+    hint: '(2)는 "다음에 실행할 명령의 위치"를 가리켜요.',
+    resultTitle: '빈칸 1 / 2',
+    results: [
+      { mark: '✓', text: '(1) 자료구조', ok: true },
+      { mark: '✗', text: '(2) 프로그램 카운터 — "레지스터"라고 썼어요', ok: false }
+    ],
+    after: '(2)는 다음에 다른 방식으로 다시 확인할게요.'
+  },
+  teach: {
+    label: '설명하기 · FCFS 스케줄링',
+    student: '먼저 온 순서대로 CPU를 준다는 건 알겠어요. 그런데 그게 왜 문제가 될 수 있어요?',
+    prompt: 'AI 학생에게 설명해 주세요.',
+    placeholder: '친구에게 말하듯이',
+    hint: '마트 계산대에서 앞사람 카트가 가득 차 있으면 어떻게 되나요?',
+    resultTitle: '설명 항목 2 / 2',
+    results: [
+      { mark: '✓', text: '먼저 도착한 순서대로 처리한다 (비선점)', ok: true },
+      { mark: '✓', text: '긴 작업이 앞에 있으면 짧은 작업들이 오래 기다린다 (호위 효과)', ok: true }
+    ],
+    after: 'AI 학생: 아, 긴 작업 하나 때문에 다 같이 줄을 서는 거군요!'
+  },
+  apply: {
+    label: '적용하기 · 라운드 로빈',
+    prompt: '라운드 로빈에서 시간 할당량을 1ms처럼 아주 작게 잡으면 어떤 일이 생길까요? 이유와 함께 써 보세요.',
+    placeholder: '결과와 이유를 함께',
+    hint: '할당량이 끝날 때마다 CPU는 무엇을 해야 하나요?',
+    resultTitle: '부분 정답',
+    results: [
+      { mark: '✓', text: '문맥 교환이 매우 잦아진다', ok: true },
+      { mark: '○', text: '빠짐 — 교환하는 동안 실제 작업이 멈춰 오버헤드가 커진다', ok: false }
+    ],
+    after: '"왜 느려지는지"까지 이어지면 완성이에요.'
+  }
+};
+
+const OPTIONS = {
+  recall: { title: '문맥 교환 — 기억나는 대로 써 보기', reason: '시작 퀴즈에서 틀린 개념이에요', time: '약 3분' },
+  cloze: { title: 'PCB — 빈칸 채우기', reason: '맞혔지만 아직 한 번만 확인했어요', time: '약 2분' },
+  teach: { title: 'FCFS — AI 학생에게 설명하기', reason: '맞힌 개념을 내 말로 다져요', time: '약 4분' },
+  apply: { title: '라운드 로빈 — 새 상황에 적용하기', reason: '아직 확인하지 않은 개념이에요', time: '약 4분' }
+};
+const ROUNDS = [['recall', 'cloze', 'teach'], ['apply', 'cloze', 'recall'], ['teach', 'apply', 'recall']];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { answers: {}, quizDone: false, entries: [], round: 0 };
+  }
+  pushSuggest(entries, round) {
+    return [...entries, { id: 's' + entries.length, kind: 'suggest', keys: ROUNDS[round % ROUNDS.length], picked: null }];
+  }
+  update(id, patch) {
+    this.setState({ entries: this.state.entries.map((e) => (e.id === id ? { ...e, ...patch } : e)) });
+  }
+  renderVals() {
+    const { answers, quizDone } = this.state;
+    const quiz = QUIZ.map((q, i) => {
+      const value = answers[q.id] || '';
+      let correct = false;
+      if (q.short) correct = /기다|대기|밀/.test(value);
+      else correct = value === q.answer;
+      const result = correct ? '✓ 맞았어요' : (value === '모르겠어요' || value === '(모르겠어요)')
+        ? '○ 아직 모르는 개념이에요 — 학습 지도에 표시했어요'
+        : (q.short ? '✗ 아쉬워요 — 이 개념은 곧 다시 다룰게요' : '✗ 정답은 "' + q.answer + '" — 이 개념은 곧 다시 다룰게요');
+      return {
+        id: q.id,
+        no: i + 1,
+        prompt: q.prompt,
+        isChoice: !q.short,
+        isShort: !!q.short,
+        value,
+        onInput: (e) => this.setState({ answers: { ...answers, [q.id]: e.target.value } }),
+        dontKnow: () => this.setState({ answers: { ...answers, [q.id]: '(모르겠어요)' } }),
+        choices: (q.choices || []).map((label) => ({
+          label,
+          checked: value === label,
+          bg: value === label ? '#eff6ff' : '#ffffff',
+          border: value === label ? '#2563eb' : '#e5e7eb',
+          pick: () => this.setState({ answers: { ...answers, [q.id]: label } })
+        })),
+        showResult: quizDone,
+        result,
+        resultColor: correct ? '#1e6b34' : '#b42318'
+      };
+    });
+    const quizIncomplete = QUIZ.some((q) => !answers[q.id]);
+
+    const entries = this.state.entries.map((e) => {
+      if (e.kind === 'suggest') {
+        return {
+          isSuggest: true, isActivity: false, open: !e.picked,
+          options: e.keys.map((k) => {
+            const chosen = e.picked === k;
+            return {
+              ...OPTIONS[k],
+              disabled: !!e.picked,
+              border: chosen ? '#2563eb' : '#e5e7eb',
+              bg: chosen ? '#eff6ff' : '#ffffff',
+              opacity: e.picked && !chosen ? '0.45' : '1',
+              pick: () => {
+                const id = 'a' + this.state.entries.length;
+                const next = this.state.entries.map((x) => (x.id === e.id ? { ...x, picked: k } : x));
+                this.setState({ entries: [...next, { id, kind: k, draft: '', hint: false, done: false }] });
+              }
+            };
+          })
+        };
+      }
+      const a = ACTIVITIES[e.kind];
+      const empty = !e.draft.trim();
+      return {
+        isSuggest: false, isActivity: true,
+        label: a.label, prompt: a.prompt, placeholder: a.placeholder, hint: a.hint,
+        hasStudent: !!a.student, student: a.student || '',
+        inputId: 'in-' + e.id,
+        draft: e.draft,
+        showHint: e.hint, canHint: !e.hint,
+        open: !e.done, done: e.done, empty,
+        submitBg: empty ? '#9ca3af' : '#2563eb',
+        onInput: (ev) => this.update(e.id, { draft: ev.target.value }),
+        askHint: () => this.update(e.id, { hint: true }),
+        submit: () => {
+          if (empty) return;
+          const round = this.state.round + 1;
+          const next = this.state.entries.map((x) => (x.id === e.id ? { ...x, done: true } : x));
+          this.setState({ entries: this.pushSuggest(next, round), round });
+        },
+        resultTitle: a.resultTitle,
+        results: a.results.map((r) => ({ ...r, color: r.ok ? '#1e6b34' : '#b42318' })),
+        after: a.after
+      };
+    });
+
+    return {
+      quiz,
+      quizDone,
+      quizOpen: !quizDone,
+      quizIncomplete,
+      quizBtnBg: quizIncomplete ? '#9ca3af' : '#2563eb',
+      submitQuiz: () => {
+        if (quizIncomplete) return;
+        this.setState({ quizDone: true, entries: this.pushSuggest([], 0) });
+      },
+      entries
+    };
+  }
+}
+</script>
+</body>
+</html>

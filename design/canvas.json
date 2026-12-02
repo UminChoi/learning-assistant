@@ -1,0 +1,17 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-02T09:30:00Z"},
+  "title": "학습 노트 앱 v2 UI",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 860, "title": "1. 노트 관리", "expand": "fill", "is_interactive": true},
+    "Note.dc.html": {"x": 1360, "y": 0, "w": 1280, "h": 1240, "title": "2. 노트 — 학습 노트 탭", "expand": "fill", "is_interactive": true},
+    "NoteGraph.dc.html": {"x": 2720, "y": 0, "w": 1280, "h": 1240, "title": "2. 노트 — 그래프 뷰 탭", "expand": "fill", "is_interactive": true}
+  },
+  "order": ["Main.dc.html", "Note.dc.html", "NoteGraph.dc.html"],
+  "notes": {
+    "title": {"x": 0, "y": -300, "text": "학습 노트 앱 v2 — 화면 설계 (미니멀)", "kind": "title1", "maxW": 4000}
+  },
+  "designSystems": []
+}
