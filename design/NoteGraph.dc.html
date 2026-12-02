@@ -11,11 +11,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#ffffff}
-a{color:#1d4ed8}a:hover{color:#1e3a8a}
+body{margin:0;background:#f8f7f3}
+.study-ui{
+  --paper:#f8f7f3;
+  --ink:#202823;
+  --green:#245c46;
+  --tint:#e8f0e9;
+  --line:#d9e2d9;
+  --surface-shadow:0 3px 12px rgba(32,40,35,.055);
+  background:var(--paper)!important;
+  color:var(--ink)!important;
+}
+.study-ui header{background:#fff;border-color:var(--line)!important}
+.study-ui h1{color:var(--ink);text-wrap:balance}
+.study-ui a{color:var(--green)!important}
+.study-ui :is(a,button,input,textarea):focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.study-ui nav a{border-radius:8px 8px 0 0}
+.study-ui nav a[aria-current="page"]{background:var(--tint);border-color:var(--green)!important}
+@media(max-width:560px){
+  .study-ui main{padding:24px 16px 56px!important}
+}
+.study-ui main div[style*="overflow-x: auto"]{
+  background:#fff;
+  border-color:var(--line)!important;
+  border-radius:16px!important;
+  box-shadow:var(--surface-shadow);
+}
 </style>
 </helmet>
-<div style="min-height: 100vh; background: #ffffff; color: #111827; font-family: 'Noto Sans KR', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+<div class="study-ui" style="min-height: 100vh; font-family: 'Noto Sans KR', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
   <header style="border-bottom: 1px solid #e5e7eb">
     <div style="max-width: 1040px; margin: 0 auto; padding: 16px 24px 0; display: flex; flex-direction: column; gap: 12px">
       <a href="Main.dc.html" style="font-size: 13px; color: #4b5563; text-decoration: none; align-self: flex-start; padding: 4px 0">← 내 노트</a>
