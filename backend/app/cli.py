@@ -20,8 +20,8 @@ from .ingest import chunk_document, load_file
 from .llm import LLMError, make_client
 
 
-def _write_views(graph: dict) -> Path:
-    d = note_dir(graph["note"]["id"])
+def _write_views(graph: dict, d: Path | None = None) -> Path:
+    d = d or note_dir(graph["note"]["id"])
     d.mkdir(parents=True, exist_ok=True)
     (d / "preview.html").write_text(render_preview(graph), encoding="utf-8")
     (d / "report.md").write_text(render_report(graph), encoding="utf-8")
@@ -101,7 +101,9 @@ def _print_usage(u: dict) -> None:
 
 def cmd_render(args) -> int:
     graph = load_graph(args.note)
-    print(f"저장: {_write_views(graph)}")
+    p = Path(args.note)
+    target = p.parent if p.is_file() else None   # graph.json 경로를 주면 그 옆에 쓴다
+    print(f"저장: {_write_views(graph, target)}")
     return 0
 
 

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ — 그래프 뷰</title>
+<style>
+:root{--bg:#ffffff;--fg:#111827;--muted:#6b7280;--node:#9ca3af;--edge:#d1d5db;--accent:#7c3aed;--near:#c4b5fd;--label-bg:rgba(255,255,255,.92)}
+@media (prefers-color-scheme: dark){:root{--bg:#1e1e1e;--fg:#e5e7eb;--muted:#9ca3af;--node:#8b8b8b;--edge:#3f3f46;--accent:#a78bfa;--near:#5b4a8a;--label-bg:rgba(30,30,30,.92)}}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',system-ui,sans-serif}
+#info{position:fixed;top:12px;left:16px;font-size:13px;color:var(--muted);pointer-events:none}
+#info b{color:var(--fg);font-size:14px}
+#hint{position:fixed;bottom:12px;left:16px;font-size:12px;color:var(--muted);pointer-events:none}
+svg{display:block;width:100vw;height:100vh;cursor:grab;touch-action:none}
+svg.panning{cursor:grabbing}
+.edge{transition:opacity .15s}
+.edge line{stroke:var(--edge);stroke-width:1;transition:stroke .15s}
+.edge path{fill:var(--edge);transition:fill .15s}
+.node{fill:var(--node);stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:fill .15s,opacity .15s}
+.node.hover{fill:var(--fg)}
+.sel .node,.sel .edge{opacity:.15}
+.sel .node.on{opacity:1;fill:var(--accent)}
+.sel .node.near{opacity:1;fill:var(--near)}
+.sel .edge.on{opacity:1}
+.sel .edge.on line{stroke:var(--near);stroke-width:1.5}
+.sel .edge.on path{fill:var(--near)}
+.label{position:fixed;pointer-events:none;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--label-bg);color:var(--fg);white-space:nowrap;transform:translate(-50%,0);display:none}
+.label.near{color:var(--muted)}
+</style></head><body>
+<div id="info"><b>__TITLE__</b><br><span id="counts"></span></div>
+<svg id="view" aria-label="개념 그래프"><g id="world"><g id="edges"></g><g id="nodes"></g></g></svg>
+<div id="labels"></div>
+<div id="hint">드래그: 노드 옮기기 · 빈 곳 드래그: 이동 · 스크롤: 확대/축소 · 클릭: 연결된 개념 보기</div>
+<script>
+const G = __DATA__;
+const svg = document.getElementById('view'), world = document.getElementById('world');
+const edgeLayer = document.getElementById('edges'), nodeLayer = document.getElementById('nodes');
+const labelLayer = document.getElementById('labels');
+const NS = 'http://www.w3.org/2000/svg';
+document.getElementById('counts').textContent = `개념 ${G.concepts.length} · 연결 ${G.concepts.reduce((s, c) => s + c.prerequisites.length, 0)}`;
+
+// ── 데이터 ──
+const nodes = G.concepts.map((c, i) => {
+  const a = i * 2.39996, r = 30 * Math.sqrt(i + 1);   // 해바라기 배치로 시작 (매번 같은 모양)
+  return { id: c.id, title: c.title, x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0, fixed: false, deg: 0 };
+});
+const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+const links = [];
+G.concepts.forEach(c => c.prerequisites.forEach(p => { if (byId[p]) links.push({ s: byId[p], t: byId[c.id] }); }));
+links.forEach(l => { l.s.deg++; l.t.deg++; });
+const neighbors = Object.fromEntries(nodes.map(n => [n.id, new Set()]));
+links.forEach(l => { neighbors[l.s.id].add(l.t.id); neighbors[l.t.id].add(l.s.id); });
+const radius = n => 5 + Math.sqrt(n.deg) * 3;
+
+// 선행 관계: 선행 개념 → 개념 방향 화살표. 선 + 화살촉
+links.forEach(l => {
+  l.el = document.createElementNS(NS, 'g'); l.el.setAttribute('class', 'edge');
+  l.line = document.createElementNS(NS, 'line'); l.head = document.createElementNS(NS, 'path');
+  l.el.append(l.line, l.head); edgeLayer.appendChild(l.el);
+});
+nodes.forEach(n => {
+  n.el = document.createElementNS(NS, 'circle');
+  n.el.setAttribute('class', 'node'); n.el.setAttribute('r', radius(n));
+  n.el.dataset.id = n.id; nodeLayer.appendChild(n.el);
+  n.lab = document.createElement('div'); n.lab.className = 'label'; n.lab.textContent = n.title;
+  labelLayer.appendChild(n.lab); n.shown = false;
+});
+
+// ── 장력 엔진: 반발력(모든 쌍) + 스프링(연결) + 중심 인력, 감쇠 ──
+const P = { repel: 4000, spring: 0.03, length: 90, center: 0.006, damping: 0.82, maxSpeed: 40 };
+let alpha = 1;
+function tick() {
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = nodes[i], b = nodes[j];
+    let dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+    if (d2 < 0.01) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = 0.5; }
+    const d = Math.sqrt(d2), f = P.repel / d2 * alpha, fx = dx / d * f, fy = dy / d * f;
+    a.vx -= fx; a.vy -= fy; b.vx += fx; b.vy += fy;
+  }
+  links.forEach(({ s, t }) => {
+    const dx = t.x - s.x, dy = t.y - s.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    const f = (d - P.length) * P.spring * alpha, fx = dx / d * f, fy = dy / d * f;
+    s.vx += fx; s.vy += fy; t.vx -= fx; t.vy -= fy;
+  });
+  nodes.forEach(n => {
+    if (n.fixed) { n.vx = n.vy = 0; return; }
+    n.vx -= n.x * P.center * alpha; n.vy -= n.y * P.center * alpha;
+    n.vx *= P.damping; n.vy *= P.damping;
+    const sp = Math.hypot(n.vx, n.vy); if (sp > P.maxSpeed) { n.vx *= P.maxSpeed / sp; n.vy *= P.maxSpeed / sp; }
+    n.x += n.vx; n.y += n.vy;
+  });
+  alpha = Math.max(alpha * 0.99, dragging ? 0.3 : 0);
+}
+function draw() {
+  const H = 7, W = 3.5;                                     // 화살촉 길이·반폭
+  links.forEach(({ s, t, line, head }) => {
+    const dx = t.x - s.x, dy = t.y - s.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+    const tipX = t.x - ux * (radius(t) + 2), tipY = t.y - uy * (radius(t) + 2);   // 원 테두리에서 멈춤
+    const bx = tipX - ux * H, by = tipY - uy * H;
+    line.setAttribute('x1', s.x + ux * radius(s)); line.setAttribute('y1', s.y + uy * radius(s));
+    line.setAttribute('x2', bx); line.setAttribute('y2', by);
+    head.setAttribute('d', `M${tipX},${tipY}L${bx - uy * W},${by + ux * W}L${bx + uy * W},${by - ux * W}Z`);
+  });
+  nodes.forEach(n => {
+    n.el.setAttribute('cx', n.x); n.el.setAttribute('cy', n.y);
+    const visible = n.shown || n === hovered;
+    n.lab.style.display = visible ? 'block' : 'none';
+    if (visible) placeLabel(n);
+  });
+}
+function loop() { if (alpha > 0.002) tick(); draw(); requestAnimationFrame(loop); }
+const reheat = (a = 0.5) => { alpha = Math.max(alpha, a); };
+
+// ── 보기: 이동·확대 ──
+const view = { x: innerWidth / 2, y: innerHeight / 2, k: 1 };
+const applyView = () => world.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`);
+const toWorld = (cx, cy) => ({ x: (cx - view.x) / view.k, y: (cy - view.y) / view.k });
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const k = Math.min(4, Math.max(0.2, view.k * Math.exp(-e.deltaY * 0.0015)));
+  const p = toWorld(e.clientX, e.clientY);
+  view.x = e.clientX - p.x * k; view.y = e.clientY - p.y * k; view.k = k; applyView();
+}, { passive: false });
+addEventListener('resize', applyView);
+
+// ── 제목: 호버한 노드 + 선택·이웃 노드 ──
+let hovered = null;
+function placeLabel(n) {
+  n.lab.style.left = (view.x + n.x * view.k) + 'px';
+  n.lab.style.top = (view.y + (n.y + radius(n)) * view.k + 4) + 'px';   // 옵시디언처럼 노드 아래
+}
+function setHover(n) {
+  if (hovered) hovered.el.classList.remove('hover');
+  hovered = n;
+  if (n) n.el.classList.add('hover');
+}
+
+// ── 끌기·클릭 ──
+let dragging = null, panning = null, moved = false, start = null;
+svg.addEventListener('pointerdown', e => {
+  svg.setPointerCapture(e.pointerId);
+  moved = false; start = { x: e.clientX, y: e.clientY };
+  const id = e.target.dataset && e.target.dataset.id;
+  if (id) { dragging = byId[id]; dragging.fixed = true; }
+  else { panning = { x: e.clientX - view.x, y: e.clientY - view.y }; svg.classList.add('panning'); }
+});
+svg.addEventListener('pointermove', e => {
+  if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 3) moved = true;
+  if (dragging) {
+    if (moved) { const p = toWorld(e.clientX, e.clientY); dragging.x = p.x; dragging.y = p.y; reheat(0.3); }
+  } else if (panning) {
+    view.x = e.clientX - panning.x; view.y = e.clientY - panning.y; applyView();
+  } else {
+    const id = e.target.dataset && e.target.dataset.id;
+    if ((id ? byId[id] : null) !== hovered) setHover(id ? byId[id] : null);
+  }
+});
+svg.addEventListener('pointerup', e => {
+  if (dragging) { dragging.fixed = false; if (!moved) select(dragging.id); }
+  else if (panning && !moved) select(null);
+  dragging = panning = start = null; svg.classList.remove('panning');
+  const id = e.target.dataset && e.target.dataset.id; setHover(id ? byId[id] : null);
+});
+svg.addEventListener('pointerleave', () => { if (!dragging) setHover(null); });
+
+// ── 선택: 노드 + 바로 연결된 노드(얕게) ──
+function select(id) {
+  svg.classList.toggle('sel', !!id);
+  const near = id ? neighbors[id] : new Set();
+  nodes.forEach(n => {
+    const on = n.id === id, nb = near.has(n.id);
+    n.el.classList.toggle('on', on); n.el.classList.toggle('near', nb);
+    n.shown = on || nb; n.lab.classList.toggle('near', nb);   // 강조된 노드는 제목을 계속 보여 준다
+  });
+  links.forEach(l => l.el.classList.toggle('on', !!id && (l.s.id === id || l.t.id === id)));
+}
+
+applyView(); loop();
+</script></body></html>
