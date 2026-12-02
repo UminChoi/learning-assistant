@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import secrets
 from datetime import datetime
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from .. import config
 
 def new_note_id(title: str) -> str:
     slug = re.sub(r"[^0-9A-Za-z가-힣]+", "-", title).strip("-")[:30] or "note"
-    return f"{datetime.now():%Y%m%d-%H%M%S}-{slug}"
+    return f"{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}-{slug}"
 
 
 def note_dir(note_id: str) -> Path:

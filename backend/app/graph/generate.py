@@ -27,8 +27,8 @@ def render_prompt(name: str, **values: str) -> tuple[str, str]:
     """prompts/{name}.md → (system, user). {key} 자리표시자를 한 번에 바꾼다 (원문 속 중괄호는 건드리지 않음)."""
     text = (config.PROMPTS_DIR / f"{name}.md").read_text(encoding="utf-8")
     system, user = text.split("===USER===", 1)
-    user = re.sub(r"\{(\w+)\}", lambda m: str(values.get(m.group(1), m.group(0))), user)
-    return system.strip(), user.strip()
+    fill = lambda part: re.sub(r"\{(\w+)\}", lambda m: str(values.get(m.group(1), m.group(0))), part)
+    return fill(system).strip(), fill(user).strip()
 
 
 def format_chunks(chunks: list[dict]) -> str:

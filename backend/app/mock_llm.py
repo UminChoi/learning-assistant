@@ -26,7 +26,61 @@ class MockClient(LLMClient):
             return self._structure(context["chunks"]), usage
         if task == "items":
             return self._items(context["chunks"]), usage
-        raise ValueError(f"mock: 알 수 없는 작업 {task}")
+        handler = getattr(self, f"_t_{task}", None)
+        if handler is None:
+            raise ValueError(f"mock: 알 수 없는 작업 {task}")
+        return handler(context), usage
+
+    def _stream_text(self, task, system, messages, context, usage):
+        usage.update({"model": "mock", "input_tokens": len(system) // 2, "output_tokens": 50, "cost_usd": 0.0})
+        last = messages[-1]["content"] if messages else ""
+        text = {"explain": "이 개념의 핵심은 다음과 같습니다. 첫째, 정의를 이해합니다. 둘째, 이유를 봅니다.",
+                "chat": f"좋은 질문이에요. '{last[:20]}'에 대해 자료를 보면 이렇게 설명할 수 있어요.",
+                "teach_student": "그러면 그게 왜 그런 건가요?"}.get(task, "응답")
+        for i in range(0, len(text), 8):
+            yield text[i:i + 8]
+
+    # ── 검증 도구용 가짜 응답 (형식 확인용) ──
+    @staticmethod
+    def _t_rubrics(ctx):
+        return {"rubrics": [{"item_id": i, "criteria": [f"{i}의 핵심 내용"]} for i in ctx["item_ids"]]}
+
+    @staticmethod
+    def _t_start_quiz(ctx):
+        return {"questions": [{"item_id": it["id"], "prompt": f"다음 중 맞는 것은? ({it['id']})",
+                               "choices": [it["statement"], "틀린 보기 1", "틀린 보기 2", "틀린 보기 3"],
+                               "answer_index": 0, "explanation": "자료에 그렇게 나와 있다."} for it in ctx["items"]]}
+
+    @staticmethod
+    def _t_check_question(ctx):
+        return {"prompt": f"{ctx['item']['statement'][:20]}…에 대해 설명해 보세요.",
+                "hints": ["힌트 1", "힌트 2"], "model_answer": ctx["item"]["statement"]}
+
+    @staticmethod
+    def _t_grade_answer(ctx):
+        ok = len(ctx["answer"].strip()) >= 10 and "모르" not in ctx["answer"]
+        return {"outcome": "correct" if ok else "missing", "feedback": "잘 썼어요." if ok else "핵심이 빠졌어요."}
+
+    @staticmethod
+    def _t_recall_grade(ctx):
+        ids = ctx["item_ids"]
+        return {"results": [{"item_id": i, "outcome": "correct" if n < len(ids) / 2 else "missing", "note": ""}
+                            for n, i in enumerate(ids)], "wrong_quotes": [], "comment": "절반을 떠올렸어요."}
+
+    @staticmethod
+    def _t_teach_grade(ctx):
+        return {"results": [{"item_id": i, "outcome": "partial", "note": ""} for i in ctx["item_ids"]],
+                "feedback": "이유를 조금 더 설명해 보세요."}
+
+    @staticmethod
+    def _t_apply_problem(ctx):
+        return {"problem": "새로운 상황에서 이 개념을 적용해 보세요.", "item_ids": [it["id"] for it in ctx["items"]],
+                "model_answer": "모범 풀이", "hints": ["힌트 1", "힌트 2"]}
+
+    @staticmethod
+    def _t_apply_grade(ctx):
+        return {"results": [{"item_id": i, "outcome": "correct", "note": ""} for i in ctx["item_ids"]],
+                "feedback": "잘 적용했어요."}
 
     @staticmethod
     def _structure(chunks: list[dict]) -> dict:

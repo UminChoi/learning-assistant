@@ -12,6 +12,7 @@ import os
 import threading
 import time
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from datetime import datetime, timezone
 
 from . import config
@@ -56,6 +57,26 @@ class LLMClient(ABC):
     def _complete_json(self, task: str, system: str, user: str, schema: dict,
                        context: dict) -> tuple[dict, dict]:
         """(응답 JSON, 사용량 dict) 를 돌려준다."""
+
+    def stream_text(self, task: str, system: str, messages: list[dict],
+                    context: dict | None = None) -> Iterator[str]:
+        """여러 턴 대화의 다음 답변을 글자 조각으로 돌려준다 (설명·대화·AI 학생)."""
+        start = time.perf_counter()
+        usage: dict = {}
+        error = ""
+        try:
+            yield from self._stream_text(task, system, messages, context or {}, usage)
+        except Exception as e:  # noqa: BLE001
+            error = str(e)[:300]
+            raise
+        finally:
+            chars = len(system) + sum(len(str(m.get("content", ""))) for m in messages)
+            self._log(task, time.perf_counter() - start, chars, usage, error)
+
+    def _stream_text(self, task: str, system: str, messages: list[dict], context: dict,
+                     usage: dict) -> Iterator[str]:
+        """글자 조각을 내보내고, 끝나면 usage dict 를 채운다."""
+        raise NotImplementedError(f"{self.name}: 스트리밍 미지원")
 
     def _log(self, task: str, seconds: float, prompt_chars: int, usage: dict, error: str) -> None:
         record = {
@@ -137,6 +158,28 @@ class AnthropicClient(LLMClient):
             return json.loads(text), usage
         except json.JSONDecodeError as e:
             raise LLMError(f"JSON을 해석할 수 없습니다: {text[:200]}") from e
+
+
+    def _stream_text(self, task, system, messages, context, usage):
+        kwargs: dict = {}
+        if self.model in _FALLBACK_MODELS:
+            kwargs = {"betas": [_FALLBACK_BETA], "fallbacks": "default"}
+        with self._client.beta.messages.stream(
+            model=self.model,
+            max_tokens=config.TASK_MAX_TOKENS.get(task, 16000),
+            system=system,
+            messages=messages,
+            output_config={"effort": config.TASK_EFFORT.get(task, "medium")},
+            **kwargs,
+        ) as stream:
+            for text in stream.text_stream:
+                yield text
+            resp = stream.get_final_message()
+        usage.update({"model": resp.model, "input_tokens": resp.usage.input_tokens,
+                      "output_tokens": resp.usage.output_tokens})
+        usage["cost_usd"] = estimate_cost(resp.model, usage["input_tokens"], usage["output_tokens"])
+        if resp.stop_reason == "refusal":
+            raise LLMError("모델이 요청을 거절했습니다.")
 
 
 def make_client(provider: str | None = None, model: str | None = None) -> LLMClient:

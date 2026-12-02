@@ -1,7 +1,7 @@
-# v2 백엔드 — 자료 → 학습 지도
+# v2 백엔드 — 자료 → 학습 지도 → 검증 도구
 
 > 기준 문서: [../지도설계.md](../지도설계.md) (§8 결정), [../코어설계_검증항목.md](../코어설계_검증항목.md)
-> 범위: 자료를 넣으면 지도(그래프)를 만드는 단계까지. 화면·학습 기록·출제는 아직 없다.
+> 범위: 자료 업로드 → 지도(그래프) 생성, 학습 기록(SQLite), 검증 도구 5가지(시작 퀴즈·설명+대화/확인 문제·백지복습·선생님 모드·응용 문제)와 이를 여는 HTTP API. 화면은 `../frontend`.
 
 ## 흐름
 
@@ -47,6 +47,41 @@ copy .env.example .env      # ANTHROPIC_API_KEY 채우기
 모든 LLM 호출은 `data/llm_calls.jsonl`에 토큰 수·추정 비용과 함께 남는다.
 `data/`, `.env`, `.venv/`는 `prototype_v2/.gitignore`로 git에서 제외된다.
 
+## API 서버
+
+```powershell
+cd prototype_v2\backend
+.venv\Scripts\python -m uvicorn app.api:app --reload --port 8000
+# 비용 없이 화면을 시험할 때 (가짜 LLM, 따로 둔 데이터 폴더)
+$env:LLM_PROVIDER='mock'; $env:APP_DATA_DIR="$env:TEMP\lv2_mockdata"; .venv\Scripts\python -m uvicorn app.api:app --port 8000
+```
+
+- 이미 설정된 환경 변수가 `.env`보다 우선한다. `GET /api/health`가 지금 쓰는 provider를 알려 준다.
+- 데이터: `data/app.db`(노트·활동·시도·채점 기준), `data/notes/<id>/`(원본 자료·graph.json).
+- "샘플 지도로 만들기"(`POST /api/notes/sample`)는 `samples/maps/`의 지도를 복사한다. LLM 호출 없음.
+
+| 메서드·경로 | 하는 일 |
+|---|---|
+| `GET /api/notes` · `POST /api/notes` (multipart: file, title) | 노트 목록 · 자료 올리기(pdf·txt·md, 20MB). 지도는 백그라운드에서 만들고 status가 preparing → ready/failed |
+| `POST /api/notes/sample` | 샘플 지도로 노트 만들기 |
+| `GET` · `DELETE /api/notes/{id}` | 노트 하나 · 지우기 |
+| `GET /api/notes/{id}/graph` | 그래프 뷰용 개념(상태 포함, 항목 문장 없음) |
+| `GET /api/notes/{id}/feed` | 학습 노트 피드: 활동 목록, 진행도, 개념 상태, 추천 3개 |
+| `POST /api/notes/{id}/start-quiz` | 시작 퀴즈 (있으면 그것을 돌려줌) |
+| `POST /api/notes/{id}/activities` `{kind, concept_id, style?}` | 도구 시작: `lesson` · `recall` · `teach` · `apply` |
+| `GET /api/activities/{aid}` | 활동 하나 |
+| `POST …/answer` `{text}` 또는 `{answers}` | 답 제출·채점 (퀴즈·확인 문제·백지복습·응용) |
+| `POST …/hint` · `…/check` · `…/finish` | 힌트 · 확인 문제 만들기 · 선생님 모드 평가 |
+| `POST …/explain` · `…/chat {message}` · `…/reply {message}` | 스트리밍 텍스트: 설명 · 질문 답변 · AI 학생 응답 |
+
+오류: 잘못된 요청 400, LLM 실패 502.
+
+### 학습 상태 규칙 (`app/learner.py`, 값은 `config.RULES`)
+- 시도는 항목마다 쌓기만 한다 (`attempts`). 상태는 매번 계산한다.
+- 약점: 마지막 2번이 빠짐·틀림. 숙달: 요구 방식 이상으로 도움 없이 2번 맞힘, 그 사이 30분 이상, 마지막이 맞음.
+- 개념 상태는 핵심 항목으로 정한다. 추천은 약점 → 확인 중 → 아직 모름 순, 선행 개념이 약점이면 건너뛴다.
+- 채점 기준(rubric)은 항목을 처음 출제할 때 만들어 저장한다.
+
 ## 샘플 지도
 
 API 키 없이 결과를 보려면 `samples/maps/운영체제_프로세스와_스레드/`를 연다.
@@ -66,12 +101,16 @@ API 키 없이 결과를 보려면 `samples/maps/운영체제_프로세스와_�
 |---|---|
 | `app/ingest.py` | 자료 읽기, 원문 구간 나누기 |
 | `app/llm.py` | Claude 연결, 호출 기록·비용. `mock_llm.py`는 API 없이 흐름 확인용 |
-| `app/prompts/structure.md`, `items.md` | 프롬프트 (`===USER===` 위는 system) |
+| `app/prompts/*.md` | 프롬프트 (`===USER===` 위는 system, `{이름}` 자리 채움) |
 | `app/graph/schema.py` | 항목 종류·확인 방식, LLM 응답 스키마 |
 | `app/graph/generate.py` | ①~④ 파이프라인 |
 | `app/graph/check.py` | 코드 검사 |
 | `app/graph/store.py`, `render.py` | 저장, 미리보기·보고서 |
 | `app/graph/graph_view.html` | 그래프 뷰 템플릿 — 원 노드, 장력 엔진, 호버 시 제목, 끌기·이동·확대, 클릭 시 이웃 강조. 외부 라이브러리 없음 |
+| `app/api.py` | FastAPI 서버 |
+| `app/db.py`, `app/learner.py` | SQLite 저장, 항목·개념 상태와 추천 |
+| `app/notes.py` | 업로드·지도 만들기(백그라운드)·샘플 노트 |
+| `app/tools/` | 검증 도구: `start_quiz` · `lesson` · `recall` · `teach` · `apply`, 공통 `common.py` |
 | `app/cli.py` | 명령줄 도구 |
 
 ## graph.json 형식
@@ -90,6 +129,7 @@ API 키 없이 결과를 보려면 `samples/maps/운영체제_프로세스와_�
 ```
 
 ## 아직 안 한 것
+- 복습 일정(간격 반복), 사용자 계정
 - 근거 없는 구간을 다시 LLM에 보내 항목을 채우는 단계 (지금은 보고서에 목록만)
 - 주제만으로 시작하기(AI가 자료 생성), PPTX 입력
 - 지도 다시 만들 때 기존 항목 id 이어 쓰기

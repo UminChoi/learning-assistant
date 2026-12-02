@@ -13,8 +13,20 @@ CHUNK_MIN = 300
 CHUNK_MAX = 800
 
 # 작업별 사고 깊이. 구조는 자료 전체를 보고 판단하므로 깊게, 항목은 개념 하나씩이라 보통.
-TASK_EFFORT = {"structure": "high", "items": "medium"}
-TASK_MAX_TOKENS = {"structure": 32000, "items": 16000}
+TASK_EFFORT = {
+    "structure": "high", "items": "medium",
+    "rubrics": "low", "start_quiz": "medium", "check_question": "medium", "grade_answer": "low",
+    "explain": "medium", "chat": "low", "recall_grade": "low",
+    "teach_student": "low", "teach_grade": "low", "apply_problem": "medium", "apply_grade": "low",
+}
+TASK_MAX_TOKENS = {"structure": 32000}
+
+# 항목 숙달 판정 규칙 (코어설계_검증항목.md §4). 검증하며 조정한다.
+RULES = {
+    "mastery_successes": 2,      # 필요한 확인 방식으로 도움 없이 성공한 횟수
+    "mastery_gap_minutes": 30,   # 그 성공들 사이 최소 간격 (다른 수업)
+    "weak_streak": 2,            # 연속 실패(빠뜨림·틀림) 횟수 → 약점
+}
 
 # 1M 토큰당 달러 (입력, 출력). 비용 기록용 추정치.
 PRICES = {
