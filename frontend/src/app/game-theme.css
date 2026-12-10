@@ -1,0 +1,249 @@
+
+/* Green Learning Theme */
+
+:root {
+  --paper: #F7F9F5;
+  --bg: #FFFFFF;
+  --fg: #25352B;
+  --muted: #64756A;
+  --faint: #738178;
+  --line: #DFE8DF;
+  --soft: #F1F6EF;
+  --input: #D5E1D5;
+  --primary: #288454;
+  --primary-fg: #FFFFFF;
+  --dark: #216844;
+  --tint: #E8F5E9;
+  --shadow: 0 4px 16px rgba(35, 75, 45, .05);
+}
+
+/* 전체 화면 */
+body {
+  letter-spacing: -0.025em;
+}
+
+.topbar {
+  background: #FFFFFF;
+}
+
+.brand {
+  color: var(--dark);
+  font-weight: 800;
+}
+
+h1 {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+/* 학습 카드 */
+.card {
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.card.soft,
+.card.tint {
+  background: var(--tint);
+}
+
+/* 살짝 입체적인 버튼 */
+.btn {
+  border-radius: 12px;
+  font-weight: 600;
+  transition: background .15s, transform .15s;
+}
+
+.btn.primary,
+.btn.dark {
+  font-weight: 700;
+  box-shadow: 0 3px 0 #195D3A;
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: #23764B;
+}
+
+/* 입력창 */
+.input,
+.textarea {
+  border-radius: 14px;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--primary);
+}
+
+/* 학습 진행률 */
+.bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #E3EBE1;
+}
+
+.bar > div {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #36A269, #8BCB65);
+  transition: width .3s ease;
+}
+
+/* 퀴즈 선택지 */
+.choice {
+  border-radius: 14px;
+  padding: 14px 16px;
+  border-width: 1.5px;
+}
+
+.choice.on {
+  background: #E5F4E5;
+  border-color: var(--primary);
+}
+
+/* AI 대화 */
+.bubble {
+  padding: 14px 18px;
+  border-radius: 18px;
+  line-height: 1.75;
+}
+
+.bubble.user {
+  background: #E1F2E3;
+  border-bottom-right-radius: 5px;
+}
+
+.bubble.ai {
+  background: #FFFFFF;
+  border-bottom-left-radius: 5px;
+}
+
+/* 학습 탭 */
+.tabs {
+  background: #EDF3EB;
+  border: none;
+  border-radius: 14px;
+  padding: 4px;
+}
+
+.tab {
+  border: none;
+  border-radius: 10px;
+}
+
+.tab.on {
+  background: #FFFFFF;
+  color: var(--dark);
+  box-shadow: 0 2px 5px #203B2010;
+}
+
+/* 학습 상태 */
+.tag,
+.badge {
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+/* 학습 지도 */
+.gv {
+  background-color: #FAFCF8;
+  background-image:
+    radial-gradient(#D9E5D7 1px, transparent 1px);
+  background-size: 20px 20px;
+  border-radius: 18px;
+}
+
+.gv-node {
+  stroke-width: 2;
+}
+
+.gv-node.hover {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+.gv-svg.sel .gv-node.on {
+  stroke: var(--dark);
+  stroke-width: 3;
+}
+
+.gv-label {
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, .96);
+}
+/* 게임형 학습 지도 디자인 */
+
+.gv-node {
+  stroke: #FFFFFF;
+  stroke-width: 3;
+  filter: drop-shadow(0 3px 2px #254C3530);
+}
+
+.gv-node:hover {
+  stroke: #329B65;
+  stroke-width: 3;
+}
+
+.gv-edge line {
+  stroke: #B0C6B3;
+  stroke-width: 2;
+}
+
+.gv-edge path {
+  fill: #B0C6B3;
+}
+
+.gv-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #34483A;
+  background: #FFFFFF;
+  border: 1px solid #DFE8DF;
+  border-radius: 8px;
+  padding: 4px 10px;
+  box-shadow: 0 2px 4px #00000008;
+}
+
+/* 듀오링고 스타일 학습 지도 */
+.gv-node {
+  stroke: none;
+  filter: drop-shadow(0 6px 0 #00000022);
+}
+
+.gv-node:hover {
+  stroke: white;
+  stroke-width: 3;
+}
+
+.gv-edge line {
+  stroke: #D1DECA;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.gv-edge path {
+  fill: #D1DECA;
+}
+
+.gv-label {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #40583B;
+  padding: 6px 8px;
+}
+
+.gv {
+  background: #F5F9F2;
+}

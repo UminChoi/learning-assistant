@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import "./game-theme.css";
 
 export const metadata: Metadata = {
   title: "학습 노트",

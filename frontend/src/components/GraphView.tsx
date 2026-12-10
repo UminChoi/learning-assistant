@@ -1,151 +1,369 @@
 "use client";
 
-// 그래프 뷰 — backend/app/graph/graph_view.html 과 같은 동작(옵시디언식).
-// 원 노드(색 = 개념 상태), 장력 엔진, 노드 끌기, 빈 곳 끌어 이동, 스크롤 확대/축소,
-// 선행 관계 화살표, 호버 시 제목, 클릭 시 노드와 이웃 강조 + 제목. 개념까지만 보여 준다.
-import { useEffect, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { GraphData, State } from "@/lib/api";
 
-const STATE_COLOR: Record<State, string> = { mastered: "#16a34a", confirming: "#2563eb", weak: "#dc2626", unconfirmed: "#9ca3af" };
+const COLORS: Record<State, {
+  bg: string;
+  border: string;
+  text: string;
+}> = {
+  mastered: {
+    bg: "#D9F4C7",
+    border: "#72B84B",
+    text: "#326B24"
+  },
+  confirming: {
+    bg: "#FFF3C9",
+    border: "#E4C45D",
+    text: "#8B7026"
+  },
+  weak: {
+    bg: "#FFE5DB",
+    border: "#E8A18A",
+    text: "#A3543C"
+  },
+  unconfirmed: {
+    bg: "#FFFFFF",
+    border: "#CCD9CD",
+    text: "#526653"
+  }
+};
 
-interface N { id: string; title: string; state: State; x: number; y: number; vx: number; vy: number; fixed: boolean; deg: number;
-  el?: SVGCircleElement; lab?: HTMLDivElement; shown: boolean }
-interface L { s: N; t: N; el?: SVGGElement; line?: SVGLineElement; head?: SVGPathElement }
+export function GraphView({
+  data,
+  selected,
+  onSelect
+}: {
+  data: GraphData;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+}) {
+  const [zoom, setZoom] = useState(1);
+  const [showLinks, setShowLinks] = useState(true);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-export function GraphView({ data, selected, onSelect }: { data: GraphData; selected: string | null; onSelect: (id: string | null) => void }) {
-  const box = useRef<HTMLDivElement>(null);
-  const selectRef = useRef<(id: string | null) => void>(() => {});
-  const onSelectRef = useRef(onSelect);
-  useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
+  const layout = useMemo(() => {
+    const concepts = data.concepts;
+    const ids = new Set(concepts.map(c => c.id));
 
-  useEffect(() => {
-    const root = box.current!;
-    root.innerHTML = "";
-    const NS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("class", "gv-svg");
-    const world = document.createElementNS(NS, "g");
-    const edgeLayer = document.createElementNS(NS, "g");
-    const nodeLayer = document.createElementNS(NS, "g");
-    world.append(edgeLayer, nodeLayer); svg.append(world); root.append(svg);
-    const labelLayer = document.createElement("div"); root.append(labelLayer);
+    const levels: Record<string, number> =
+      Object.fromEntries(concepts.map(c => [c.id, 0]));
 
-    const nodes: N[] = data.concepts.map((c, i) => {
-      const a = i * 2.39996, r = 30 * Math.sqrt(i + 1);
-      return { id: c.id, title: c.title, state: c.state, x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0, fixed: false, deg: 0, shown: false };
-    });
-    const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-    const links: L[] = [];
-    data.concepts.forEach((c) => c.prerequisites.forEach((p) => { if (byId[p]) links.push({ s: byId[p], t: byId[c.id] }); }));
-    links.forEach((l) => { l.s.deg++; l.t.deg++; });
-    const neighbors: Record<string, Set<string>> = Object.fromEntries(nodes.map((n) => [n.id, new Set<string>()]));
-    links.forEach((l) => { neighbors[l.s.id].add(l.t.id); neighbors[l.t.id].add(l.s.id); });
-    const radius = (n: N) => 6 + Math.sqrt(n.deg) * 3;
+    for (let i = 0; i < concepts.length; i++) {
+      let changed = false;
 
-    links.forEach((l) => {
-      l.el = document.createElementNS(NS, "g"); l.el.setAttribute("class", "gv-edge");
-      l.line = document.createElementNS(NS, "line"); l.head = document.createElementNS(NS, "path");
-      l.el.append(l.line, l.head); edgeLayer.append(l.el);
-    });
-    nodes.forEach((n) => {
-      n.el = document.createElementNS(NS, "circle");
-      n.el.setAttribute("class", "gv-node"); n.el.setAttribute("r", String(radius(n)));
-      n.el.style.fill = STATE_COLOR[n.state]; n.el.dataset.id = n.id; nodeLayer.append(n.el);
-      n.lab = document.createElement("div"); n.lab.className = "gv-label"; n.lab.textContent = n.title; labelLayer.append(n.lab);
-    });
+      concepts.forEach(c => {
+        const parents = c.prerequisites.filter(
+          p => ids.has(p)
+        );
 
-    const P = { repel: 4000, spring: 0.03, length: 90, center: 0.006, damping: 0.82, maxSpeed: 40 };
-    let alpha = 1, frame = 0;
-    let dragging: N | null = null, panning: { x: number; y: number } | null = null, moved = false;
-    let start: { x: number; y: number } | null = null, hovered: N | null = null;
-    const view = { x: root.clientWidth / 2, y: root.clientHeight / 2, k: 1 };
-    const applyView = () => world.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
-    const local = (e: { clientX: number; clientY: number }) => { const r = root.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-    const toWorld = (p: { x: number; y: number }) => ({ x: (p.x - view.x) / view.k, y: (p.y - view.y) / view.k });
+        if (parents.length) {
+          const level = Math.min(
+            concepts.length - 1,
+            Math.max(...parents.map(p => levels[p])) + 1
+          );
 
-    function tick() {
-      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i], b = nodes[j];
-        let dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
-        if (d2 < 0.01) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = 0.5; }
-        const d = Math.sqrt(d2), f = P.repel / d2 * alpha, fx = dx / d * f, fy = dy / d * f;
-        a.vx -= fx; a.vy -= fy; b.vx += fx; b.vy += fy;
-      }
-      links.forEach(({ s, t }) => {
-        const dx = t.x - s.x, dy = t.y - s.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-        const f = (d - P.length) * P.spring * alpha, fx = dx / d * f, fy = dy / d * f;
-        s.vx += fx; s.vy += fy; t.vx -= fx; t.vy -= fy;
+          if (level > levels[c.id]) {
+            levels[c.id] = level;
+            changed = true;
+          }
+        }
       });
-      nodes.forEach((n) => {
-        if (n.fixed) { n.vx = n.vy = 0; return; }
-        n.vx -= n.x * P.center * alpha; n.vy -= n.y * P.center * alpha;
-        n.vx *= P.damping; n.vy *= P.damping;
-        const sp = Math.hypot(n.vx, n.vy); if (sp > P.maxSpeed) { n.vx *= P.maxSpeed / sp; n.vy *= P.maxSpeed / sp; }
-        n.x += n.vx; n.y += n.vy;
-      });
-      alpha = Math.max(alpha * 0.99, dragging ? 0.3 : 0);
+
+      if (!changed) break;
     }
-    function draw() {
-      const H = 7, W = 3.5;
-      links.forEach(({ s, t, line, head }) => {
-        const dx = t.x - s.x, dy = t.y - s.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
-        const tipX = t.x - ux * (radius(t) + 2), tipY = t.y - uy * (radius(t) + 2), bx = tipX - ux * H, by = tipY - uy * H;
-        line!.setAttribute("x1", String(s.x + ux * radius(s))); line!.setAttribute("y1", String(s.y + uy * radius(s)));
-        line!.setAttribute("x2", String(bx)); line!.setAttribute("y2", String(by));
-        head!.setAttribute("d", `M${tipX},${tipY}L${bx - uy * W},${by + ux * W}L${bx + uy * W},${by - ux * W}Z`);
-      });
-      nodes.forEach((n) => {
-        n.el!.setAttribute("cx", String(n.x)); n.el!.setAttribute("cy", String(n.y));
-        const visible = n.shown || n === hovered;
-        n.lab!.style.display = visible ? "block" : "none";
-        if (visible) { n.lab!.style.left = `${view.x + n.x * view.k}px`; n.lab!.style.top = `${view.y + (n.y + radius(n)) * view.k + 4}px`; }
-      });
-    }
-    const loop = () => { if (alpha > 0.002) tick(); draw(); frame = requestAnimationFrame(loop); };
 
-    function select(id: string | null) {
-      svg.classList.toggle("sel", !!id);
-      const near = id ? neighbors[id] ?? new Set() : new Set<string>();
-      nodes.forEach((n) => {
-        const on = n.id === id, nb = near.has(n.id);
-        n.el!.classList.toggle("on", on); n.el!.classList.toggle("near", nb);
-        n.shown = on || nb; n.lab!.classList.toggle("near", nb);
-      });
-      links.forEach((l) => l.el!.classList.toggle("on", !!id && (l.s.id === id || l.t.id === id)));
-    }
-    selectRef.current = select;
-    const setHover = (n: N | null) => { if (hovered) hovered.el!.classList.remove("hover"); hovered = n; if (n) n.el!.classList.add("hover"); };
-    const nodeOf = (t: EventTarget | null) => { const id = (t as SVGElement)?.dataset?.id; return id ? byId[id] : null; };
+    const groups: Record<number, typeof concepts> = {};
 
-    svg.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      const k = Math.min(4, Math.max(0.2, view.k * Math.exp(-e.deltaY * 0.0015)));
-      const p = local(e), w = toWorld(p);
-      view.x = p.x - w.x * k; view.y = p.y - w.y * k; view.k = k; applyView();
-    }, { passive: false });
-    svg.addEventListener("pointerdown", (e) => {
-      svg.setPointerCapture(e.pointerId); moved = false; start = { x: e.clientX, y: e.clientY };
-      const n = nodeOf(e.target);
-      if (n) { dragging = n; n.fixed = true; } else { panning = { x: e.clientX - view.x, y: e.clientY - view.y }; svg.classList.add("panning"); }
+    concepts.forEach(c => {
+      const level = levels[c.id];
+      (groups[level] ??= []).push(c);
     });
-    svg.addEventListener("pointermove", (e) => {
-      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 3) moved = true;
-      if (dragging) { if (moved) { const w = toWorld(local(e)); dragging.x = w.x; dragging.y = w.y; alpha = Math.max(alpha, 0.3); } }
-      else if (panning) { view.x = e.clientX - panning.x; view.y = e.clientY - panning.y; applyView(); }
-      else { const n = nodeOf(e.target); if (n !== hovered) setHover(n); }
-    });
-    svg.addEventListener("pointerup", (e) => {
-      if (dragging) { dragging.fixed = false; if (!moved) onSelectRef.current(dragging.id); }
-      else if (panning && !moved) onSelectRef.current(null);
-      dragging = panning = start = null; svg.classList.remove("panning"); setHover(nodeOf(e.target));
-    });
-    svg.addEventListener("pointerleave", () => { if (!dragging) setHover(null); });
 
-    applyView(); loop();
-    return () => cancelAnimationFrame(frame);
+    const maxCount = Math.max(
+      1,
+      ...Object.values(groups).map(g => g.length)
+    );
+
+    const height = Math.max(650, maxCount * 90 + 100);
+
+    const nodes = Object.entries(groups).flatMap(
+      ([level, items]) =>
+        items.map((c, i) => ({
+          ...c,
+          x: 300 + Number(level) * 280,
+          y: height / 2 +
+            (i - (items.length - 1) / 2) * 90
+        }))
+    );
+
+    const byId = Object.fromEntries(
+      nodes.map(n => [n.id, n])
+    );
+
+    const links = nodes.flatMap(n =>
+      n.prerequisites
+        .filter(p => byId[p])
+        .map(p => ({
+          source: byId[p],
+          target: n
+        }))
+    );
+
+    const width = Math.max(
+      1000,
+      ...nodes.map(n => n.x + 180)
+    );
+
+    return { nodes, links, width, height };
   }, [data]);
 
-  useEffect(() => { selectRef.current(selected); }, [selected, data]);
+  const mastered = data.concepts.filter(
+    c => c.state === "mastered"
+  ).length;
 
-  return <div ref={box} className="gv" />;
+  return (
+    <div style={{
+      width: "100%",
+      height: "100%",
+      minHeight: 500,
+      display: "flex",
+      flexDirection: "column",
+      background: "#F5F9F2",
+      borderRadius: 20,
+      overflow: "hidden"
+    }}>
+
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        flexWrap: "wrap",
+        gap: 12,
+        padding: "18px 24px",
+        background: "#FFFFFF",
+        borderBottom: "1px solid #E1E9DF"
+      }}>
+        <div>
+          <strong style={{
+            fontSize: 18,
+            color: "#315B3C"
+          }}>
+            나의 지식 지도
+          </strong>
+
+          <div style={{
+            fontSize: 12,
+            color: "#849480",
+            marginTop: 4
+          }}>
+            {mastered} / {data.concepts.length} 개념 숙달
+          </div>
+        </div>
+
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8
+        }}>
+          <button
+            className="btn sm"
+            onClick={() => setShowLinks(v => !v)}
+          >
+            {showLinks ? "연결선 숨기기" : "연결선 보기"}
+          </button>
+
+          <button
+            className="btn sm"
+            onClick={() =>
+              setZoom(z => Math.max(0.3, z - 0.1))
+            }
+          >
+            −
+          </button>
+
+          <button
+            className="btn sm"
+            onClick={() => setZoom(1)}
+          >
+            {Math.round(zoom * 100)}%
+          </button>
+
+          <button
+            className="btn sm"
+            onClick={() =>
+              setZoom(z => Math.min(2, z + 0.1))
+            }
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={scrollRef}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflow: "auto",
+          backgroundImage:
+            "radial-gradient(#D9E5D6 1px, transparent 1px)",
+          backgroundSize: "22px 22px"
+        }}
+      >
+        <svg
+          width={layout.width * zoom}
+          height={layout.height * zoom}
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          onClick={() => onSelect(null)}
+        >
+          <defs>
+            <marker
+              id="map-arrow"
+              markerWidth="8"
+              markerHeight="8"
+              refX="7"
+              refY="4"
+              orient="auto"
+            >
+              <path
+                d="M0 0 L8 4 L0 8 Z"
+                fill="#9BB99A"
+              />
+            </marker>
+          </defs>
+
+          {layout.nodes
+            .filter(n => !n.prerequisites.some(
+              p => layout.nodes.some(v => v.id === p)
+            ))
+            .map(n => (
+              <path
+                key={`root-${n.id}`}
+                d={`M190 ${layout.height / 2}
+                    C230 ${layout.height / 2},
+                    170 ${n.y},
+                    ${n.x - 100} ${n.y}`}
+                stroke="#C0D4BC"
+                strokeWidth="2"
+                fill="none"
+              />
+            ))}
+
+          {showLinks && layout.links.map(
+            ({ source, target }, i) => {
+              const active =
+                selected === source.id ||
+                selected === target.id;
+
+              const middle = (source.x + target.x) / 2;
+
+              return (
+                <path
+                  key={i}
+                  d={`M${source.x + 100} ${source.y}
+                      C${middle} ${source.y},
+                      ${middle} ${target.y},
+                      ${target.x - 100} ${target.y}`}
+                  fill="none"
+                  stroke={active ? "#60A84D" : "#AFC8AA"}
+                  strokeWidth={active ? 3 : 1.6}
+                  strokeDasharray={active ? undefined : "5 4"}
+                  markerEnd="url(#map-arrow)"
+                />
+              );
+            }
+          )}
+
+          <g transform={`translate(110,${layout.height / 2})`}>
+            <rect
+              x="-80" y="-24"
+              width="160" height="56"
+              rx="16" fill="#245C46"
+            />
+            <rect
+              x="-80" y="-30"
+              width="160" height="56"
+              rx="16" fill="#347B55"
+            />
+            <text
+              textAnchor="middle"
+              y="3"
+              fill="white"
+              fontSize="15"
+              fontWeight="700"
+            >
+              나의 학습 주제
+            </text>
+          </g>
+
+          {layout.nodes.map(n => {
+            const color = COLORS[n.state];
+            const active = selected === n.id;
+
+            return (
+              <g
+                key={n.id}
+                transform={`translate(${n.x},${n.y})`}
+                onClick={e => {
+                  e.stopPropagation();
+                  onSelect(n.id);
+                }}
+                style={{ cursor: "pointer" }}
+              >
+                <title>{n.title}</title>
+
+                <rect
+                  x="-100" y="-25"
+                  width="200" height="60"
+                  rx="16"
+                  fill={color.border}
+                  opacity=".7"
+                />
+
+                <rect
+                  x="-100" y="-30"
+                  width="200" height="60"
+                  rx="16"
+                  fill={color.bg}
+                  stroke={active ? "#347B55" : color.border}
+                  strokeWidth={active ? 3 : 1.5}
+                />
+
+                <circle
+                  cx="-83"
+                  cy="0"
+                  r="5"
+                  fill={color.border}
+                />
+
+                <foreignObject
+                  x="-70" y="-24"
+                  width="160" height="48"
+                >
+                  <div style={{
+                    width: "100%",
+                    height: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    textAlign: "center",
+                    fontSize: 12,
+                    lineHeight: 1.4,
+                    fontWeight: 700,
+                    color: color.text,
+                    overflow: "hidden"
+                  }}>
+                    {n.state === "mastered" ? "✓ " : ""}
+                    {n.title}
+                  </div>
+                </foreignObject>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
 }
