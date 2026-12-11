@@ -39,6 +39,16 @@ export function GraphView({
   selected: string | null;
   onSelect: (id: string | null) => void;
 }) {
+  const [stateFilter, setStateFilter] = useState<State | "all">("all");
+
+  const filters: { value: State | "all"; label: string }[] = [
+    { value: "all", label: "전체" },
+    { value: "mastered", label: "숙달 완료" },
+    { value: "confirming", label: "확인 중" },
+    { value: "weak", label: "복습 필요" },
+    { value: "unconfirmed", label: "미확인" }
+  ];
+
   const [zoom, setZoom] = useState(1);
   const [showLinks, setShowLinks] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -201,6 +211,88 @@ export function GraphView({
         </div>
       </div>
 
+      <div style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 8,
+        padding: "12px 24px",
+        background: "#FFFFFF",
+        borderBottom: "1px solid #E1E9DF"
+      }}>
+        {filters.map(f => {
+          const active = stateFilter === f.value;
+          const color = f.value === "all"
+            ? { bg: "#E5F1E2", border: "#72A66C", text: "#315B3C" }
+            : COLORS[f.value];
+
+          const count = data.concepts.filter(
+            c => f.value === "all" || c.state === f.value
+          ).length;
+
+          return (
+            <button
+              key={f.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setStateFilter(f.value)}
+              style={{
+                padding: "7px 14px",
+                borderRadius: 20,
+                border: `1.5px solid ${active ? color.border : "#DDE5DA"}`,
+                background: active ? color.bg : "#FFFFFF",
+                color: color.text,
+                fontSize: 12,
+                fontWeight: active ? 700 : 500,
+                cursor: "pointer"
+              }}
+            >
+              {f.label} {count}
+            </button>
+          );
+        })}
+      </div>
+
+      <div style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 8,
+        padding: "12px 24px",
+        background: "#FFFFFF",
+        borderBottom: "1px solid #E1E9DF"
+      }}>
+        {filters.map(f => {
+          const active = stateFilter === f.value;
+          const color = f.value === "all"
+            ? { bg: "#E5F1E2", border: "#72A66C", text: "#315B3C" }
+            : COLORS[f.value];
+
+          const count = data.concepts.filter(
+            c => f.value === "all" || c.state === f.value
+          ).length;
+
+          return (
+            <button
+              key={f.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setStateFilter(f.value)}
+              style={{
+                padding: "7px 14px",
+                borderRadius: 20,
+                border: `1.5px solid ${active ? color.border : "#DDE5DA"}`,
+                background: active ? color.bg : "#FFFFFF",
+                color: color.text,
+                fontSize: 12,
+                fontWeight: active ? 700 : 500,
+                cursor: "pointer"
+              }}
+            >
+              {f.label} {count}
+            </button>
+          );
+        })}
+      </div>
+
       <div
         ref={scrollRef}
         style={{
@@ -310,7 +402,11 @@ export function GraphView({
                   e.stopPropagation();
                   onSelect(n.id);
                 }}
-                style={{ cursor: "pointer" }}
+                style={{
+                  cursor: "pointer",
+                  opacity: stateFilter === "all" || stateFilter === n.state ? 1 : 0.15,
+                  transition: "opacity 0.2s ease"
+                }}
               >
                 <title>{n.title}</title>
 

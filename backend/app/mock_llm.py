@@ -74,7 +74,21 @@ class MockClient(LLMClient):
 
     @staticmethod
     def _t_apply_problem(ctx):
-        return {"problem": "새로운 상황에서 이 개념을 적용해 보세요.", "item_ids": [it["id"] for it in ctx["items"]],
+        questions = [
+            {
+                "prompt": "새로운 상황에서 이 개념을 적용할 때 가장 적절한 방법은?",
+                "choices": ["핵심 원리를 적용한다", "무작위로 판단한다", "조건을 무시한다", "결과만 외운다"],
+                "answer_index": 0,
+                "explanation": "상황에 맞게 핵심 원리를 적용해야 합니다.",
+            },
+            {
+                "prompt": "문제 해결 과정에서 가장 중요한 것은?",
+                "choices": ["답만 확인한다", "조건과 원리를 함께 고려한다", "추측으로 해결한다", "문제를 생략한다"],
+                "answer_index": 1,
+                "explanation": "주어진 조건과 개념의 원리를 함께 고려해야 합니다.",
+            },
+        ]
+        return {"multiple_choice": questions, "problem": "새로운 상황에서 이 개념을 적용해 보세요.", "item_ids": [it["id"] for it in ctx["items"]],
                 "model_answer": "모범 풀이", "hints": ["힌트 1", "힌트 2"]}
 
     @staticmethod
