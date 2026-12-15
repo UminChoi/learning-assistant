@@ -1,20 +1,20 @@
 
-/* Green Learning Theme */
+/* Soft Blue Learning Theme */
 
 :root {
-  --paper: #F7F9F5;
+  --paper: #F7F9FF;
   --bg: #FFFFFF;
-  --fg: #25352B;
-  --muted: #64756A;
-  --faint: #738178;
-  --line: #DFE8DF;
-  --soft: #F1F6EF;
-  --input: #D5E1D5;
-  --primary: #288454;
+  --fg: #25334D;
+  --muted: #64748B;
+  --faint: #8490A5;
+  --line: #DFE7F5;
+  --soft: #F0F4FF;
+  --input: #D5E0F5;
+  --primary: #4F7DF3;
   --primary-fg: #FFFFFF;
-  --dark: #216844;
-  --tint: #E8F5E9;
-  --shadow: 0 4px 16px rgba(35, 75, 45, .05);
+  --dark: #315BC4;
+  --tint: #E8EFFF;
+  --shadow: 0 4px 16px rgba(35, 75, 145, .05);
 }
 
 /* 전체 화면 */
@@ -59,7 +59,7 @@ h1 {
 .btn.primary,
 .btn.dark {
   font-weight: 700;
-  box-shadow: 0 3px 0 #195D3A;
+  box-shadow: 0 3px 0 #294FB5;
 }
 
 .btn:not(:disabled):active {
@@ -68,7 +68,7 @@ h1 {
 }
 
 .btn.primary:hover:not(:disabled) {
-  background: #23764B;
+  background: #416DE0;
 }
 
 /* 입력창 */
@@ -86,13 +86,13 @@ h1 {
 .bar {
   height: 10px;
   border-radius: 999px;
-  background: #E3EBE1;
+  background: #E3EAF8;
 }
 
 .bar > div {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #36A269, #8BCB65);
+  background: linear-gradient(90deg, #4F7DF3, #A9C4FF);
   transition: width .3s ease;
 }
 
@@ -104,7 +104,7 @@ h1 {
 }
 
 .choice.on {
-  background: #E5F4E5;
+  background: #E8EFFF;
   border-color: var(--primary);
 }
 
@@ -116,7 +116,7 @@ h1 {
 }
 
 .bubble.user {
-  background: #E1F2E3;
+  background: #E1EAFF;
   border-bottom-right-radius: 5px;
 }
 
@@ -127,7 +127,7 @@ h1 {
 
 /* 학습 탭 */
 .tabs {
-  background: #EDF3EB;
+  background: #EDF2FC;
   border: none;
   border-radius: 14px;
   padding: 4px;
@@ -141,7 +141,7 @@ h1 {
 .tab.on {
   background: #FFFFFF;
   color: var(--dark);
-  box-shadow: 0 2px 5px #203B2010;
+  box-shadow: 0 2px 5px #203B7010;
 }
 
 /* 학습 상태 */
@@ -153,9 +153,9 @@ h1 {
 
 /* 학습 지도 */
 .gv {
-  background-color: #FAFCF8;
+  background-color: #FAFBFF;
   background-image:
-    radial-gradient(#D9E5D7 1px, transparent 1px);
+    radial-gradient(#D9E4FA 1px, transparent 1px);
   background-size: 20px 20px;
   border-radius: 18px;
 }
@@ -185,29 +185,29 @@ h1 {
 .gv-node {
   stroke: #FFFFFF;
   stroke-width: 3;
-  filter: drop-shadow(0 3px 2px #254C3530);
+  filter: drop-shadow(0 3px 2px #254C8530);
 }
 
 .gv-node:hover {
-  stroke: #329B65;
+  stroke: #4F7DF3;
   stroke-width: 3;
 }
 
 .gv-edge line {
-  stroke: #B0C6B3;
+  stroke: #B0C6EB;
   stroke-width: 2;
 }
 
 .gv-edge path {
-  fill: #B0C6B3;
+  fill: #B0C6EB;
 }
 
 .gv-label {
   font-size: 12px;
   font-weight: 600;
-  color: #34483A;
+  color: #34486A;
   background: #FFFFFF;
-  border: 1px solid #DFE8DF;
+  border: 1px solid #DFE7F5;
   border-radius: 8px;
   padding: 4px 10px;
   box-shadow: 0 2px 4px #00000008;
@@ -225,13 +225,13 @@ h1 {
 }
 
 .gv-edge line {
-  stroke: #D1DECA;
+  stroke: #D1DEF5;
   stroke-width: 5;
   stroke-linecap: round;
 }
 
 .gv-edge path {
-  fill: #D1DECA;
+  fill: #D1DEF5;
 }
 
 .gv-label {
@@ -240,12 +240,12 @@ h1 {
   box-shadow: none;
   font-size: 13px;
   font-weight: 700;
-  color: #40583B;
+  color: #40587B;
   padding: 6px 8px;
 }
 
 .gv {
-  background: #F5F9F2;
+  background: #F5F8FF;
 }
 /* Unit-based learning archive */
 
@@ -253,18 +253,18 @@ h1 {
 .archive-concept,
 .archive-tool,
 .archive-record {
-  border: 1px solid #DCE7D6;
+  border: 1px solid #DCE7F8;
   border-radius: 16px;
   background: #FFFFFF;
   min-width: 0;
 }
 
 .archive-unit {
-  box-shadow: 0 3px 0 #E3EBDF;
+  box-shadow: 0 3px 0 #E3EBFA;
 }
 
 .archive-unit[open] {
-  border-color: #A8C99B;
+  border-color: #A9C4FF;
 }
 
 .archive-summary {
@@ -274,7 +274,7 @@ h1 {
   padding: 16px;
   cursor: pointer;
   list-style: none;
-  color: #34533C;
+  color: #34538C;
   overflow-wrap: anywhere;
 }
 
@@ -283,7 +283,7 @@ h1 {
 }
 
 .archive-summary:hover {
-  background: #F4F9F0;
+  background: #F4F7FF;
   border-radius: 15px;
 }
 
@@ -294,21 +294,21 @@ h1 {
   display: grid;
   place-items: center;
   border-radius: 13px;
-  background: #E5F2DD;
-  color: #438044;
+  background: #E5EDFF;
+  color: #416BD4;
   font-size: 17px;
   font-weight: 800;
 }
 
 .archive-percent {
-  color: #438044;
+  color: #416BD4;
   font-size: 14px;
   font-weight: 700;
 }
 
 .archive-track {
   height: 6px;
-  background: #E5EBE1;
+  background: #E5EBF8;
   border-radius: 20px;
   overflow: hidden;
   margin-top: 8px;
@@ -316,14 +316,14 @@ h1 {
 
 .archive-track > div {
   height: 100%;
-  background: #79B957;
+  background: #7299F5;
   border-radius: 20px;
   transition: width 0.3s ease;
 }
 
 .archive-arrow {
   font-size: 20px;
-  color: #82947F;
+  color: #8294B5;
   transition: transform 0.2s ease;
 }
 
@@ -340,7 +340,7 @@ details[open] > .archive-summary > .archive-arrow {
 }
 
 .archive-concept {
-  background: #FAFCF8;
+  background: #FAFBFF;
 }
 
 .archive-tool {
@@ -354,7 +354,7 @@ details[open] > .archive-summary > .archive-arrow {
 }
 
 .archive-record {
-  background: #F5F8F2;
+  background: #F5F8FF;
 }
 
 @media (max-width: 600px) {
@@ -372,3 +372,8 @@ details[open] > .archive-summary > .archive-arrow {
     height: 32px;
   }
 }
+/* Learning status colors */
+.s-mastered { background: #7299F5; }
+.s-confirming { background: #E4C45D; }
+.s-weak { background: #E8A18A; }
+.s-unconfirmed { background: #CCD8EB; }

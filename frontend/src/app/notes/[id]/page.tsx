@@ -100,8 +100,8 @@ export default function NotePage() {
             {rest.length > 0 && (
   <div style={{
     padding: 20,
-    background: "#F0F7ED",
-    border: "1px solid #DCE9D6",
+    background: "#F0F4FF",
+    border: "1px solid #DCE7FA",
     borderRadius: 18
   }}>
     <p className="small muted">최근 학습</p>
@@ -232,18 +232,18 @@ function ConceptPanel({ graph, id, activities, busy, error, onStart, onClose }: 
       <div className="stack" style={{ gap: 8, marginTop: 8 }}>
         <div style={{
   padding: 16,
-  background: "#F0F7ED",
+  background: "#F0F4FF",
   borderRadius: 16,
-  border: "1px solid #DCE9D6"
+  border: "1px solid #DCE7FA"
 }}>
   <div className="row between">
     <b>학습 활동 진행률</b>
-    <strong style={{ color: "#347B55" }}>{progress}%</strong>
+    <strong style={{ color: "#4F7DF3" }}>{progress}%</strong>
   </div>
 
   <div style={{
     height: 9,
-    background: "#DCE8D8",
+    background: "#DCE8FA",
     borderRadius: 20,
     overflow: "hidden",
     margin: "12px 0 8px"
@@ -251,7 +251,7 @@ function ConceptPanel({ graph, id, activities, busy, error, onStart, onClose }: 
     <div style={{
       width: `${progress}%`,
       height: "100%",
-      background: "#72B84B",
+      background: "#7299F5",
       borderRadius: 20,
       transition: "width 0.3s ease"
     }} />
@@ -265,11 +265,11 @@ function ConceptPanel({ graph, id, activities, busy, error, onStart, onClose }: 
 <div style={{
   padding: 14,
   borderRadius: 12,
-  background: "#F7F8F4",
-  border: "1px solid #E0E7DC",
+  background: "#F7F9FF",
+  border: "1px solid #E0E7F5",
   fontSize: 12,
   lineHeight: 1.8,
-  color: "#526653"
+  color: "#526683"
 }}>
   <b>개념 숙달 조건</b>
   <div>• 요구되는 학습 방식으로 도움 없이 2회 정답</div>
@@ -301,9 +301,9 @@ function ConceptPanel({ graph, id, activities, busy, error, onStart, onClose }: 
         alignItems: "center",
         padding: "14px 12px",
         borderRadius: 12,
-        background: done ? "#EAF5E4" : "#FFFFFF",
-        border: `1px solid ${done ? "#B7D8AA" : "#DCE5D9"}`,
-        color: "#315B3C"
+        background: done ? "#E8EFFF" : "#FFFFFF",
+        border: `1px solid ${done ? "#B7CCFA" : "#DCE5F5"}`,
+        color: "#315BC4"
       }}
     >
       <span>{done ? "✓ " : "○ "}{TOOL_LABEL[k]}</span>
@@ -443,7 +443,7 @@ function LearningArchive({
                         <details key={k} className="archive-tool">
                           <summary className="archive-summary">
                             <span style={{
-                              color: done ? "#539A43" : "#9AA99B"
+                              color: done ? "#4F7DF3" : "#9AA9C0"
                             }}>
                               {done ? "✓" : "○"}
                             </span>

@@ -9,9 +9,9 @@ const COLORS: Record<State, {
   text: string;
 }> = {
   mastered: {
-    bg: "#D9F4C7",
-    border: "#72B84B",
-    text: "#326B24"
+    bg: "#DCE8FF",
+    border: "#7299F5",
+    text: "#315BC4"
   },
   confirming: {
     bg: "#FFF3C9",
@@ -25,8 +25,8 @@ const COLORS: Record<State, {
   },
   unconfirmed: {
     bg: "#FFFFFF",
-    border: "#CCD9CD",
-    text: "#526653"
+    border: "#CCD8EB",
+    text: "#526683"
   }
 };
 
@@ -140,7 +140,7 @@ export function GraphView({
       minHeight: 500,
       display: "flex",
       flexDirection: "column",
-      background: "#F5F9F2",
+      background: "#F5F8FF",
       borderRadius: 20,
       overflow: "hidden"
     }}>
@@ -153,19 +153,19 @@ export function GraphView({
         gap: 12,
         padding: "18px 24px",
         background: "#FFFFFF",
-        borderBottom: "1px solid #E1E9DF"
+        borderBottom: "1px solid #E1E9F8"
       }}>
         <div>
           <strong style={{
             fontSize: 18,
-            color: "#315B3C"
+            color: "#315BC4"
           }}>
             나의 지식 지도
           </strong>
 
           <div style={{
             fontSize: 12,
-            color: "#849480",
+            color: "#8494B0",
             marginTop: 4
           }}>
             {mastered} / {data.concepts.length} 개념 숙달
@@ -217,12 +217,12 @@ export function GraphView({
         gap: 8,
         padding: "12px 24px",
         background: "#FFFFFF",
-        borderBottom: "1px solid #E1E9DF"
+        borderBottom: "1px solid #E1E9F8"
       }}>
         {filters.map(f => {
           const active = stateFilter === f.value;
           const color = f.value === "all"
-            ? { bg: "#E5F1E2", border: "#72A66C", text: "#315B3C" }
+            ? { bg: "#E8EFFF", border: "#7299F5", text: "#315BC4" }
             : COLORS[f.value];
 
           const count = data.concepts.filter(
@@ -238,7 +238,7 @@ export function GraphView({
               style={{
                 padding: "7px 14px",
                 borderRadius: 20,
-                border: `1.5px solid ${active ? color.border : "#DDE5DA"}`,
+                border: `1.5px solid ${active ? color.border : "#DDE5F5"}`,
                 background: active ? color.bg : "#FFFFFF",
                 color: color.text,
                 fontSize: 12,
@@ -258,12 +258,12 @@ export function GraphView({
         gap: 8,
         padding: "12px 24px",
         background: "#FFFFFF",
-        borderBottom: "1px solid #E1E9DF"
+        borderBottom: "1px solid #E1E9F8"
       }}>
         {filters.map(f => {
           const active = stateFilter === f.value;
           const color = f.value === "all"
-            ? { bg: "#E5F1E2", border: "#72A66C", text: "#315B3C" }
+            ? { bg: "#E8EFFF", border: "#7299F5", text: "#315BC4" }
             : COLORS[f.value];
 
           const count = data.concepts.filter(
@@ -279,7 +279,7 @@ export function GraphView({
               style={{
                 padding: "7px 14px",
                 borderRadius: 20,
-                border: `1.5px solid ${active ? color.border : "#DDE5DA"}`,
+                border: `1.5px solid ${active ? color.border : "#DDE5F5"}`,
                 background: active ? color.bg : "#FFFFFF",
                 color: color.text,
                 fontSize: 12,
@@ -300,7 +300,7 @@ export function GraphView({
           minHeight: 0,
           overflow: "auto",
           backgroundImage:
-            "radial-gradient(#D9E5D6 1px, transparent 1px)",
+            "radial-gradient(#D9E4FA 1px, transparent 1px)",
           backgroundSize: "22px 22px"
         }}
       >
@@ -321,7 +321,7 @@ export function GraphView({
             >
               <path
                 d="M0 0 L8 4 L0 8 Z"
-                fill="#9BB99A"
+                fill="#9BB9E8"
               />
             </marker>
           </defs>
@@ -337,7 +337,7 @@ export function GraphView({
                     C230 ${layout.height / 2},
                     170 ${n.y},
                     ${n.x - 100} ${n.y}`}
-                stroke="#C0D4BC"
+                stroke="#C0D4F5"
                 strokeWidth="2"
                 fill="none"
               />
@@ -359,7 +359,7 @@ export function GraphView({
                       ${middle} ${target.y},
                       ${target.x - 100} ${target.y}`}
                   fill="none"
-                  stroke={active ? "#60A84D" : "#AFC8AA"}
+                  stroke={active ? "#4F7DF3" : "#AFC8ED"}
                   strokeWidth={active ? 3 : 1.6}
                   strokeDasharray={active ? undefined : "5 4"}
                   markerEnd="url(#map-arrow)"
@@ -372,12 +372,12 @@ export function GraphView({
             <rect
               x="-80" y="-24"
               width="160" height="56"
-              rx="16" fill="#245C46"
+              rx="16" fill="#315BC4"
             />
             <rect
               x="-80" y="-30"
               width="160" height="56"
-              rx="16" fill="#347B55"
+              rx="16" fill="#4F7DF3"
             />
             <text
               textAnchor="middle"
@@ -423,7 +423,7 @@ export function GraphView({
                   width="200" height="60"
                   rx="16"
                   fill={color.bg}
-                  stroke={active ? "#347B55" : color.border}
+                  stroke={active ? "#4F7DF3" : color.border}
                   strokeWidth={active ? 3 : 1.5}
                 />
 

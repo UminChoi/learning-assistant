@@ -45,13 +45,13 @@ export function ApplyCard({
       <div style={{
         padding: 16,
         borderRadius: 16,
-        background: "#F1F8EB",
+        background: "#F0F4FF",
         marginBottom: 20
       }}>
         <div style={{
           display: "flex",
           justifyContent: "space-between",
-          color: "#35663D",
+          color: "#315BC4",
           fontWeight: 700,
           marginBottom: 10
         }}>
@@ -68,7 +68,7 @@ export function ApplyCard({
               flex: 1,
               height: 8,
               borderRadius: 10,
-              background: i < completed ? "#72B84B" : "#DCE7D6"
+              background: i < completed ? "#7299F5" : "#DCE7F8"
             }} />
           ))}
         </div>
@@ -78,9 +78,9 @@ export function ApplyCard({
         <div style={{
           padding: 16,
           borderRadius: 14,
-          background: "#EAF5E4",
+          background: "#E8EFFF",
           marginBottom: 20,
-          color: "#35663D"
+          color: "#315BC4"
         }}>
           <b>객관식 결과</b>
           <h2 style={{ margin: "8px 0" }}>
@@ -100,12 +100,12 @@ export function ApplyCard({
         return (
           <div key={i} style={{
             padding: 18,
-            border: "1px solid #DCE7D6",
+            border: "1px solid #DCE7F8",
             borderRadius: 18,
             marginBottom: 18
           }}>
             <div style={{
-              color: "#4F9250",
+              color: "#4F7DF3",
               fontSize: 12,
               fontWeight: 800,
               marginBottom: 10
@@ -148,18 +148,18 @@ export function ApplyCard({
                     textAlign: "left",
                     fontSize: 14,
                     cursor: r ? "default" : "pointer",
-                    color: "#34503A",
+                    color: "#34486A",
                     background: wrong
                       ? "#FDE8E3"
                       : correct || chosen
-                        ? "#E5F4DC"
+                        ? "#E5EDFF"
                         : "#FFFFFF",
                     border: `1.5px solid ${
                       wrong
                         ? "#E6A18C"
                         : correct || chosen
-                          ? "#72B84B"
-                          : "#DFE7DC"
+                          ? "#7299F5"
+                          : "#DFE7F5"
                     }`
                   }}
                 >
@@ -170,9 +170,9 @@ export function ApplyCard({
                     display: "grid",
                     placeItems: "center",
                     background: chosen || correct
-                      ? "#72B84B"
-                      : "#F0F4EE",
-                    color: chosen || correct ? "#FFFFFF" : "#56705B",
+                      ? "#7299F5"
+                      : "#F0F4FF",
+                    color: chosen || correct ? "#FFFFFF" : "#56709B",
                     fontWeight: 700
                   }}>
                     {String.fromCharCode(65 + j)}
@@ -190,7 +190,7 @@ export function ApplyCard({
                 padding: 12,
                 marginTop: 12,
                 borderRadius: 10,
-                background: "#F4F7F1",
+                background: "#F4F7FF",
                 lineHeight: 1.7
               }}>
                 <b>{result.correct ? "정답이에요!" : "다시 확인해 봐요."}</b>
@@ -203,12 +203,12 @@ export function ApplyCard({
 
       <div style={{
         padding: 18,
-        border: "1px solid #DCE7D6",
+        border: "1px solid #DCE7F8",
         borderRadius: 18,
         marginBottom: 16
       }}>
         <div style={{
-          color: "#4F9250",
+          color: "#4F7DF3",
           fontSize: 12,
           fontWeight: 800,
           marginBottom: 10
