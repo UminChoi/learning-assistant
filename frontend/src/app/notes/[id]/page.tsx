@@ -25,6 +25,17 @@ export default function NotePage() {
   const [selected, setSelected] = useState<string | null>(null);
   const { busy, error, run } = useAction();
   const bottom = useRef<HTMLDivElement>(null);
+  const graphBox = useRef<HTMLDivElement>(null);
+
+  // 그래프 뷰는 창의 남은 높이를 꽉 채운다 (머리 부분 높이가 바뀌어도 페이지 스크롤이 생기지 않게)
+  useEffect(() => {
+    const el = graphBox.current;
+    if (tab !== "graph" || !el) return;
+    const size = () => { el.style.height = `${Math.max(360, window.innerHeight - el.getBoundingClientRect().top - window.scrollY)}px`; };
+    size();
+    window.addEventListener("resize", size);
+    return () => window.removeEventListener("resize", size);
+  }, [tab, graph, note?.status]);
 
   const loadNote = useCallback(() => api.note(id).then(setNote).catch(() => setNote(null)), [id]);
   const loadFeed = useCallback(() => api.feed(id).then(setFeed), [id]);
@@ -168,8 +179,8 @@ export default function NotePage() {
       )}
 
       {note.status === "ready" && tab === "graph" && (
-        <div style={{ display: "flex", height: "calc(100vh - 170px)", borderTop: "1px solid var(--line)" }}>
-          <div style={{ flex: 1, position: "relative" }}>
+        <div ref={graphBox} style={{ display: "flex", height: 600, overflow: "hidden", borderTop: "1px solid var(--line)" }}>
+          <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
             {graph ? <GraphView data={graph} selected={selected} onSelect={setSelected} /> : <p className="muted" style={{ padding: 24 }}>불러오는 중…</p>}
             <div className="row small" style={{ position: "absolute", left: 16, bottom: 12, gap: 14 }}>
               {(["mastered", "confirming", "weak", "unconfirmed"] as State[]).map((s) => (

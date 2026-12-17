@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GraphData, State } from "@/lib/api";
 
 const COLORS: Record<State, {
@@ -49,9 +49,14 @@ export function GraphView({
     { value: "unconfirmed", label: "미확인" }
   ];
 
-  const [zoom, setZoom] = useState(1);
   const [showLinks, setShowLinks] = useState(true);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  // 화면(캔버스) 상태: 끌어서 이동, 휠로 확대/축소. 스크롤바 없이 캔버스 안에서만 움직인다.
+  const [view, setView] = useState({ x: 0, y: 0, k: 1 });
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const sizeRef = useRef({ w: 0, h: 0 });
+  const touchedRef = useRef(false);   // 사용자가 움직였으면 창 크기가 바뀌어도 다시 맞추지 않는다
+  const movedRef = useRef(false);     // 끌기 직후의 클릭은 선택으로 치지 않는다
+  const [panning, setPanning] = useState(false);
 
   const layout = useMemo(() => {
     const concepts = data.concepts;
@@ -129,6 +134,72 @@ export function GraphView({
     return { nodes, links, width, height };
   }, [data]);
 
+  const MIN_K = 0.2, MAX_K = 2.5;
+  const clampK = (k: number) => Math.min(MAX_K, Math.max(MIN_K, k));
+
+  // 지도 전체가 캔버스에 들어오게 맞춘다
+  const fit = useCallback(() => {
+    const { w, h } = sizeRef.current;
+    if (!w || !h) return;
+    const k = clampK(Math.min((w - 48) / layout.width, (h - 48) / layout.height, 1.2));
+    setView({ k, x: (w - layout.width * k) / 2, y: (h - layout.height * k) / 2 });
+  }, [layout.width, layout.height]);
+
+  // 캔버스 크기를 따라가고, 처음과 지도가 바뀔 때 화면에 맞춘다
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    touchedRef.current = false;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      sizeRef.current = { w: width, h: height };
+      if (!touchedRef.current) fit();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fit]);
+
+  // 커서 위치를 중심으로 확대/축소 (페이지 스크롤을 막으려고 passive: false)
+  const zoomAt = useCallback((factor: number, px?: number, py?: number) => {
+    touchedRef.current = true;
+    setView(v => {
+      const k = clampK(v.k * factor);
+      const cx = px ?? sizeRef.current.w / 2, cy = py ?? sizeRef.current.h / 2;
+      return { k, x: cx - (cx - v.x) * (k / v.k), y: cy - (cy - v.y) * (k / v.k) };
+    });
+  }, []);
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [zoomAt]);
+
+  // 빈 곳이든 노드 위든 끌면 지도 전체가 움직인다. 3px 넘게 움직이면 클릭이 아니다.
+  function onPointerDown(e: React.PointerEvent) {
+    if (e.button !== 0) return;
+    const sx = e.clientX, sy = e.clientY, start = view;
+    movedRef.current = false;
+    const move = (ev: PointerEvent) => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!movedRef.current && Math.hypot(dx, dy) < 3) return;
+      if (!movedRef.current) { movedRef.current = true; touchedRef.current = true; setPanning(true); }
+      setView({ ...start, x: start.x + dx, y: start.y + dy });
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      setPanning(false);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  }
+
   const mastered = data.concepts.filter(
     c => c.state === "mastered"
   ).length;
@@ -137,7 +208,7 @@ export function GraphView({
     <div style={{
       width: "100%",
       height: "100%",
-      minHeight: 500,
+      minHeight: 0,
       display: "flex",
       flexDirection: "column",
       background: "#F5F8FF",
@@ -186,25 +257,24 @@ export function GraphView({
 
           <button
             className="btn sm"
-            onClick={() =>
-              setZoom(z => Math.max(0.3, z - 0.1))
-            }
+            aria-label="축소"
+            onClick={() => zoomAt(1 / 1.2)}
           >
             −
           </button>
 
           <button
             className="btn sm"
-            onClick={() => setZoom(1)}
+            title="화면에 맞추기"
+            onClick={() => { touchedRef.current = false; fit(); }}
           >
-            {Math.round(zoom * 100)}%
+            {Math.round(view.k * 100)}%
           </button>
 
           <button
             className="btn sm"
-            onClick={() =>
-              setZoom(z => Math.min(2, z + 0.1))
-            }
+            aria-label="확대"
+            onClick={() => zoomAt(1.2)}
           >
             +
           </button>
@@ -252,64 +322,30 @@ export function GraphView({
         })}
       </div>
 
-      <div style={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: 8,
-        padding: "12px 24px",
-        background: "#FFFFFF",
-        borderBottom: "1px solid #E1E9F8"
-      }}>
-        {filters.map(f => {
-          const active = stateFilter === f.value;
-          const color = f.value === "all"
-            ? { bg: "#E8EFFF", border: "#7299F5", text: "#315BC4" }
-            : COLORS[f.value];
-
-          const count = data.concepts.filter(
-            c => f.value === "all" || c.state === f.value
-          ).length;
-
-          return (
-            <button
-              key={f.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setStateFilter(f.value)}
-              style={{
-                padding: "7px 14px",
-                borderRadius: 20,
-                border: `1.5px solid ${active ? color.border : "#DDE5F5"}`,
-                background: active ? color.bg : "#FFFFFF",
-                color: color.text,
-                fontSize: 12,
-                fontWeight: active ? 700 : 500,
-                cursor: "pointer"
-              }}
-            >
-              {f.label} {count}
-            </button>
-          );
-        })}
-      </div>
-
       <div
-        ref={scrollRef}
+        ref={canvasRef}
+        onPointerDown={onPointerDown}
         style={{
           flex: 1,
           minHeight: 0,
-          overflow: "auto",
+          position: "relative",
+          overflow: "hidden",
+          touchAction: "none",
+          userSelect: "none",
+          cursor: panning ? "grabbing" : "grab",
           backgroundImage:
             "radial-gradient(#D9E4FA 1px, transparent 1px)",
-          backgroundSize: "22px 22px"
+          backgroundSize: `${22 * view.k}px ${22 * view.k}px`,
+          backgroundPosition: `${view.x}px ${view.y}px`
         }}
       >
         <svg
-          width={layout.width * zoom}
-          height={layout.height * zoom}
-          viewBox={`0 0 ${layout.width} ${layout.height}`}
-          onClick={() => onSelect(null)}
+          width="100%"
+          height="100%"
+          style={{ display: "block", position: "absolute", inset: 0 }}
+          onClick={() => { if (!movedRef.current) onSelect(null); }}
         >
+          <g transform={`translate(${view.x},${view.y}) scale(${view.k})`}>
           <defs>
             <marker
               id="map-arrow"
@@ -400,7 +436,7 @@ export function GraphView({
                 transform={`translate(${n.x},${n.y})`}
                 onClick={e => {
                   e.stopPropagation();
-                  onSelect(n.id);
+                  if (!movedRef.current) onSelect(n.id);
                 }}
                 style={{
                   cursor: "pointer",
@@ -458,6 +494,7 @@ export function GraphView({
               </g>
             );
           })}
+          </g>
         </svg>
       </div>
     </div>
