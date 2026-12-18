@@ -122,3 +122,23 @@ export const STATE_LABEL: Record<State, string> = { mastered: "숙달", confirmi
 export const TOOL_LABEL: Record<ToolKind, string> = {
   lesson: "설명 듣고 확인하기", recall: "백지에 떠올리기", teach: "AI 학생에게 설명하기", apply: "응용 문제 풀기",
 };
+
+export type ApplyMCQ = {
+  prompt: string;
+  choices: string[];
+};
+
+export type ApplyMCQResult = {
+  prompt: string;
+  selected_index: number;
+  answer_index: number;
+  correct: boolean;
+  explanation: string;
+};
+
+export type ApplyExtended = Apply & {
+  multiple_choice?: ApplyMCQ[];
+  result: (NonNullable<Apply["result"]> & {
+    mcq_results?: ApplyMCQResult[];
+  }) | null;
+};
